@@ -3,16 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ระบบรายงานเคสและบันทึกทะเบียน HD | สถาบันบำราศนราดูร</title>
-  
-  <!-- Bootstrap 5 & Icons -->
+  <title>รายงานเคส & บันทึกทะเบียน HD | สถาบันบำราศนราดูร</title>
+
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <!-- Google Fonts: Sarabun -->
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <!-- SweetAlert2 -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <!-- LINE LIFF SDK -->
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 
   <style>
@@ -38,9 +34,9 @@
       color: #FFFDF9;
       border-bottom-left-radius: 28px;
       border-bottom-right-radius: 28px;
-      padding: 22px 20px 26px;
+      padding: 20px;
       box-shadow: 0 6px 20px rgba(92, 67, 38, 0.15);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .card-custom {
@@ -48,8 +44,8 @@
       border: 1px solid var(--border-soft);
       border-radius: 22px;
       box-shadow: 0 4px 16px rgba(140, 109, 70, 0.06);
-      padding: 20px;
-      margin-bottom: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
     }
 
     .section-title {
@@ -66,18 +62,17 @@
 
     .form-label {
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       color: #4A3E31;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     .form-control, .form-select {
       border-radius: 14px;
       border: 1.5px solid var(--border-soft);
       background-color: #FFFDF9;
-      padding: 10px 14px;
+      padding: 10px 12px;
       font-size: 0.95rem;
-      transition: all 0.2s ease;
     }
 
     .form-control:focus, .form-select:focus {
@@ -86,26 +81,42 @@
       background-color: #FFFFFF;
     }
 
+    .pick-box {
+      background-color: #FAF6F0;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .btn-check:checked + .btn-cream-chip {
+      background-color: #8C6D46;
+      color: #FFFFFF;
+      border-color: #8C6D46;
+    }
+
+    .btn-cream-chip {
+      background-color: #FFFFFF;
+      color: #5C4326;
+      border: 1.5px solid #D8C9B0;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
     .upload-box {
       border: 2px dashed #C7B293;
       border-radius: 18px;
       background-color: #FAF6F0;
-      padding: 20px;
+      padding: 18px;
       text-align: center;
       cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .upload-box:hover {
-      background-color: #F3EAD8;
-      border-color: var(--gold-primary);
     }
 
     #previewContainer img {
-      max-height: 260px;
+      max-height: 250px;
       border-radius: 14px;
       border: 1px solid var(--border-soft);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     }
 
     .btn-cream-primary {
@@ -117,11 +128,6 @@
       font-weight: 600;
       font-size: 1.05rem;
       box-shadow: 0 4px 14px rgba(122, 92, 56, 0.25);
-      transition: transform 0.15s;
-    }
-
-    .btn-cream-primary:active {
-      transform: scale(0.98);
     }
 
     .btn-cream-outline {
@@ -129,7 +135,7 @@
       color: var(--gold-dark);
       border: 1.5px solid var(--gold-primary);
       border-radius: 16px;
-      padding: 12px 18px;
+      padding: 11px 16px;
       font-weight: 600;
     }
 
@@ -138,32 +144,25 @@
       border-radius: 20px;
       padding: 4px 12px;
       font-size: 0.82rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
   </style>
 </head>
 <body>
 
-  <!-- Header -->
   <div class="app-header text-center">
     <div class="d-flex justify-content-between align-items-center mb-2">
       <span class="badge-user"><i class="bi bi-hospital"></i> หน่วยไตเทียม บำราศฯ</span>
-      <span class="badge-user" id="userProfileBadge"><i class="bi bi-person-circle"></i> กำลังเชื่อมต่อ...</span>
+      <span class="badge-user" id="userProfileBadge"><i class="bi bi-person-circle"></i> กำลังเชื่อมต่อ</span>
     </div>
-    <h4 class="fw-bold mb-1">รายงานเคส & บันทึกทะเบียน HD</h4>
-    <p class="mb-0 small opacity-75">ส่งการ์ดรายงานเข้ากลุ่มแพทย์พร้อมอัปโหลดลงทะเบียนอัตโนมัติ</p>
+    <h4 class="fw-bold mb-0">รายงานเคส & บันทึกทะเบียน HD</h4>
   </div>
 
   <div class="container" style="max-width: 680px;">
     <form id="hdReportForm">
-      
-      <!-- ส่วนที่ 1: ข้อมูลผู้ป่วยและวันที่ -->
+
+      <!-- 1. ข้อมูลผู้ป่วย -->
       <div class="card-custom">
-        <div class="section-title">
-          <i class="bi bi-person-vcard-fill"></i> 1. ข้อมูลผู้ป่วยและวันที่รับบริการ
-        </div>
+        <div class="section-title"><i class="bi bi-person-vcard-fill"></i> ข้อมูลผู้ป่วยและวันที่</div>
         <div class="row g-3">
           <div class="col-4">
             <label class="form-label">วันที่</label>
@@ -174,44 +173,44 @@
             <input type="number" class="form-control" id="month" min="1" max="12" required>
           </div>
           <div class="col-4">
-            <label class="form-label">ปี (ค.ศ.)</label>
+            <label class="form-label">ปี</label>
             <input type="number" class="form-control" id="year" required>
           </div>
 
           <div class="col-5">
-            <label class="form-label">HN <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="hn" placeholder="เช่น 1684712" required>
+            <label class="form-label">HN</label>
+            <input type="text" class="form-control" id="hn" required>
           </div>
           <div class="col-7">
-            <label class="form-label">ชื่อ - นามสกุล <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="patientName" placeholder="เช่น คุณประภาพร พรมนา" required>
+            <label class="form-label">ชื่อ - นามสกุล</label>
+            <input type="text" class="form-control" id="patientName" required>
           </div>
 
           <div class="col-6">
-            <label class="form-label">แผนก Admitted / ตึก</label>
-            <input type="text" class="form-control" id="admittedDept" placeholder="เช่น 7/6, ICU, OPD" required>
+            <label class="form-label">แผนก Admitted</label>
+            <input type="text" class="form-control" id="admittedDept" required>
           </div>
           <div class="col-6">
-            <label class="form-label">Set HD at (สถานที่ฟอก)</label>
+            <label class="form-label">Set HD at</label>
             <select class="form-select" id="setHdAt">
-              <option value="4/2">4/2 (หน่วยไตเทียม)</option>
+              <option value="4/2">4/2</option>
               <option value="ICU">ICU</option>
               <option value="7/6">7/6</option>
               <option value="7/4">7/4</option>
               <option value="7/2">7/2</option>
               <option value="5/1">5/1</option>
               <option value="5/2">5/2</option>
-              <option value="อื่นๆ">อื่นๆ (ระบุในหมายเหตุ)</option>
+              <option value="อื่นๆ">อื่นๆ</option>
             </select>
           </div>
 
           <div class="col-12">
-            <label class="form-label">Diagnosis (Dx) <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="dx" placeholder="เช่น AKI on top CKD" required>
+            <label class="form-label">Dx</label>
+            <input type="text" class="form-control" id="dx" required>
           </div>
 
           <div class="col-4">
-            <label class="form-label">ประเภทเคส</label>
+            <label class="form-label">ประเภท</label>
             <select class="form-select" id="caseType">
               <option value="AKI">AKI</option>
               <option value="Chronic">Chronic</option>
@@ -222,47 +221,73 @@
             <select class="form-select" id="insurance">
               <option value="จ่ายตรง">จ่ายตรง</option>
               <option value="บัตรทอง">บัตรทอง</option>
-              <option value="ปกส">ปกส.</option>
+              <option value="ปกส">ปกส</option>
               <option value="รัฐวิสาหกิจ">รัฐวิสาหกิจ</option>
               <option value="เงินสด">เงินสด</option>
             </select>
           </div>
           <div class="col-4">
-            <label class="form-label">Vascular Access</label>
-            <input type="text" class="form-control" id="vascularAccess" placeholder="เช่น Rt IJ DLC">
+            <label class="form-label">EID / B24</label>
+            <div class="d-flex gap-1">
+              <select class="form-select px-2" id="eid" title="EID">
+                <option value="No">EID:No</option>
+                <option value="Yes">EID:Yes</option>
+              </select>
+              <select class="form-select px-2" id="b24" title="B24">
+                <option value="No">B24:No</option>
+                <option value="Yes">B24:Yes</option>
+              </select>
+            </div>
           </div>
 
-          <div class="col-6">
-            <label class="form-label">EID</label>
-            <select class="form-select" id="eid">
-              <option value="No">No</option>
-              <option value="Yes">Yes</option>
-            </select>
-          </div>
-          <div class="col-6">
-            <label class="form-label">B24</label>
-            <select class="form-select" id="b24">
-              <option value="No">No</option>
-              <option value="Yes">Yes</option>
-            </select>
+          <!-- Vascular Access แบบติ๊กเลือก -->
+          <div class="col-12">
+            <label class="form-label">Vascular Access</label>
+            <div class="pick-box">
+              <div class="d-flex flex-wrap gap-2 mb-2">
+                <input type="checkbox" class="btn-check va-side" id="va_rt" value="Rt">
+                <label class="btn btn-cream-chip" for="va_rt">Rt</label>
+
+                <input type="checkbox" class="btn-check va-side" id="va_lt" value="Lt">
+                <label class="btn btn-cream-chip" for="va_lt">Lt</label>
+              </div>
+              <div class="d-flex flex-wrap gap-2 mb-2">
+                <input type="checkbox" class="btn-check va-type" id="va_avf" value="AVF">
+                <label class="btn btn-cream-chip" for="va_avf">AVF</label>
+
+                <input type="checkbox" class="btn-check va-type" id="va_avg" value="AVG">
+                <label class="btn btn-cream-chip" for="va_avg">AVG</label>
+
+                <input type="checkbox" class="btn-check va-type" id="va_dlc" value="DLC">
+                <label class="btn btn-cream-chip" for="va_dlc">DLC</label>
+
+                <input type="checkbox" class="btn-check va-type" id="va_perm" value="Perm cath">
+                <label class="btn btn-cream-chip" for="va_perm">Perm cath</label>
+
+                <input type="checkbox" class="btn-check va-type" id="va_ij" value="IJ">
+                <label class="btn btn-cream-chip" for="va_ij">IJ</label>
+
+                <input type="checkbox" class="btn-check va-type" id="va_femoral" value="Femoral">
+                <label class="btn btn-cream-chip" for="va_femoral">Femoral</label>
+              </div>
+              <input type="text" class="form-control form-control-sm" id="vascularAccess" oninput="syncVaText()">
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- ส่วนที่ 2: อาการทางคลินิกและรายละเอียดการฟอกเลือด -->
+      <!-- 2. อาการและการฟอกเลือด -->
       <div class="card-custom">
-        <div class="section-title">
-          <i class="bi bi-heart-pulse-fill"></i> 2. อาการทางคลินิก & ข้อมูลการฟอกเลือด
-        </div>
+        <div class="section-title"><i class="bi bi-heart-pulse-fill"></i> อาการและการฟอกเลือด</div>
         <div class="row g-3">
           <div class="col-12">
-            <label class="form-label">อาการทั่วไป / สัญญาณชีพสำคัญ <span class="text-danger">*</span></label>
-            <textarea class="form-control" id="generalSymptoms" rows="3" placeholder="เช่น E4V5M6 อ่อนเพลีย เวียนศีรษะ นอนราบไม่ได้ หายใจ room air O2 sat = 85-88%, on CNL 3 LPM O2 sat = 97-99%" required></textarea>
+            <label class="form-label">อาการทั่วไป</label>
+            <textarea class="form-control" id="generalSymptoms" rows="3" required></textarea>
           </div>
 
           <div class="col-6">
             <label class="form-label">On O2</label>
-            <input type="text" class="form-control" id="onO2" value="Room air" placeholder="เช่น Room air, CNL 3 LPM, HFNC">
+            <input type="text" class="form-control" id="onO2" value="Room air">
           </div>
           <div class="col-6">
             <label class="form-label">Pre HD On Inotrope</label>
@@ -273,27 +298,80 @@
           </div>
 
           <div class="col-4">
-            <label class="form-label">Time (hr.)</label>
-            <input type="text" class="form-control" id="hdTime" value="4" placeholder="เช่น 4">
+            <label class="form-label">Time (hr)</label>
+            <input type="text" class="form-control" id="hdTime" value="4">
           </div>
           <div class="col-4">
-            <label class="form-label">Set UF (ml)</label>
-            <input type="number" class="form-control" id="setUf" placeholder="เช่น 2700" required>
+            <label class="form-label">Set UF</label>
+            <input type="number" class="form-control" id="setUf" required>
           </div>
           <div class="col-4">
-            <label class="form-label">UF Net (ml)</label>
-            <input type="number" class="form-control" id="ufNet" placeholder="เช่น 2300" required>
+            <label class="form-label">UF Net</label>
+            <input type="number" class="form-control" id="ufNet" required>
           </div>
 
-          <div class="col-6">
-            <label class="form-label">Intra HD Complication</label>
-            <input type="text" class="form-control" id="intraComplication" value="No complication" placeholder="เช่น Hypotension">
+          <!-- ภาวะแทรกซ้อนแบบ Checkbox เลือกได้หลายตัว -->
+          <div class="col-12">
+            <label class="form-label">ภาวะแทรกซ้อนขณะฟอก (เลือกได้หลายข้อ)</label>
+            <div class="pick-box">
+              <div class="row g-2">
+                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input comp-check" type="checkbox" value="No complication" id="comp_none" checked onchange="toggleNoComp(this)">
+                    <label class="form-check-label" for="comp_none">No complication</label>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input comp-check" type="checkbox" value="Hypotension" id="comp_hypo" onchange="updateCompText()">
+                    <label class="form-check-label" for="comp_hypo">Hypotension</label>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input comp-check" type="checkbox" value="Hypertension" id="comp_hyper" onchange="updateCompText()">
+                    <label class="form-check-label" for="comp_hyper">Hypertension</label>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input comp-check" type="checkbox" value="Muscle cramp" id="comp_cramp" onchange="updateCompText()">
+                    <label class="form-check-label" for="comp_cramp">Muscle cramp</label>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input comp-check" type="checkbox" value="Arrhythmia" id="comp_arr" onchange="updateCompText()">
+                    <label class="form-check-label" for="comp_arr">Arrhythmia</label>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input comp-check" type="checkbox" value="Chest pain" id="comp_cp" onchange="updateCompText()">
+                    <label class="form-check-label" for="comp_cp">Chest pain</label>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input comp-check" type="checkbox" value="Nausea/Vomiting" id="comp_nv" onchange="updateCompText()">
+                    <label class="form-check-label" for="comp_nv">Nausea/Vomiting</label>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input comp-check" type="checkbox" value="Bleeding" id="comp_bleed" onchange="updateCompText()">
+                    <label class="form-check-label" for="comp_bleed">Bleeding</label>
+                  </div>
+                </div>
+              </div>
+              <input type="text" class="form-control form-control-sm mt-2" id="intraComplication" value="No complication" onchange="syncCompChecksFromText()">
+            </div>
           </div>
+
           <div class="col-6">
             <label class="form-label">Post HD Complication</label>
-            <input type="text" class="form-control" id="postComplication" value="No complication" placeholder="เช่น No complication">
+            <input type="text" class="form-control" id="postComplication" value="No complication">
           </div>
-
           <div class="col-6">
             <label class="form-label">Post HD ปรับเพิ่ม Rate Inotrope</label>
             <select class="form-select" id="postHdInotrope">
@@ -301,6 +379,7 @@
               <option value="Yes">Yes</option>
             </select>
           </div>
+
           <div class="col-6">
             <label class="form-label">Risk Register</label>
             <select class="form-select" id="riskRegister">
@@ -308,54 +387,44 @@
               <option value="Yes">Yes</option>
             </select>
           </div>
-
-          <div class="col-12">
-            <label class="form-label">หมายเหตุเพิ่มเติม</label>
-            <input type="text" class="form-control" id="note" placeholder="ระบุรายละเอียดเพิ่มเติม (ถ้ามี)">
+          <div class="col-6">
+            <label class="form-label">หมายเหตุ</label>
+            <input type="text" class="form-control" id="note">
           </div>
         </div>
       </div>
 
-      <!-- ส่วนที่ 3: แนบไฟล์ภาพ HD Sheet -->
+      <!-- 3. แนบรูปใบ HD Sheet -->
       <div class="card-custom">
-        <div class="section-title">
-          <i class="bi bi-file-earmark-medical-fill"></i> 3. แนบภาพถ่ายใบ HD Sheet
-        </div>
+        <div class="section-title"><i class="bi bi-file-earmark-medical-fill"></i> แนบรูปใบ HD Sheet</div>
         <div class="upload-box" onclick="document.getElementById('hdSheetFile').click()">
-          <i class="bi bi-camera-fill fs-1" style="color: var(--gold-primary);"></i>
-          <div class="fw-bold mt-2">แตะเพื่อถ่ายภาพ หรือเลือกรูปใบ HD Sheet</div>
-          <div class="small text-muted">ระบบจะบีบอัดภาพอัตโนมัติ บันทึกลง Drive และแสดงในการ์ด Flex</div>
+          <i class="bi bi-camera-fill fs-2" style="color: var(--gold-primary);"></i>
+          <div class="fw-bold mt-1">ถ่ายภาพ หรือเลือกรูปใบ HD Sheet</div>
           <input type="file" id="hdSheetFile" accept="image/*" class="d-none" onchange="handleImageUpload(event)">
         </div>
         <div id="previewContainer" class="text-center mt-3 d-none">
-          <img id="imagePreview" src="" alt="HD Sheet Preview" class="img-fluid mb-2">
+          <img id="imagePreview" src="" alt="HD Sheet" class="img-fluid mb-2">
           <div>
             <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="clearImage()">
-              <i class="bi bi-trash"></i> ลบรูปภาพ
+              <i class="bi bi-trash"></i> ลบรูป
             </button>
           </div>
         </div>
       </div>
 
-      <!-- ปุ่มดำเนินการ -->
-      <div class="d-grid gap-2 mt-4">
+      <div class="d-grid gap-2 mt-3">
         <button type="submit" class="btn btn-cream-primary" id="btnSubmit">
           <i class="bi bi-send-check-fill me-2"></i> บันทึกข้อมูล & ส่งเข้ากลุ่ม LINE
         </button>
         <a href="https://docs.google.com/spreadsheets/d/1OXRHKsgDZUwnH8MVS9OCROTDGFe9hglNVwgA4EVeZNg/edit?usp=sharing" target="_blank" class="btn btn-cream-outline text-center">
-          <i class="bi bi-table me-2"></i> เปิดดูตารางทะเบียน HD (Google Sheets)
+          <i class="bi bi-table me-2"></i> เปิดดูตารางทะเบียน HD
         </a>
       </div>
 
     </form>
-
-    <div class="text-center mt-4 small text-muted">
-      หน่วยไตเทียม สถาบันบำราศนราดูร • พัฒนาโดย @Aomaree2026
-    </div>
   </div>
 
   <script>
-    // ตั้งค่า Config หลัก
     const LIFF_ID = '2007478637-BvOSN4J3';
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbx5f6YVYpEVMbkiDJ34dKSa0pToDkv5e6bDiUVqocIep3LXXxx1ivp0-DZMY4bN7mT3kw/exec';
     const LIFF_URL = 'https://liff.line.me/2007478637-BvOSN4J3';
@@ -365,12 +434,16 @@
     let compressedMime = 'image/jpeg';
     let reporterDisplayName = 'พยาบาลไตเทียม';
 
-    // กำหนดวันที่ปัจจุบันอัตโนมัติ
     window.addEventListener('DOMContentLoaded', async () => {
       const today = new Date();
       document.getElementById('day').value = today.getDate();
       document.getElementById('month').value = today.getMonth() + 1;
       document.getElementById('year').value = today.getFullYear();
+
+      // ผูกเหตุการณ์ปุ่มติ๊ก Vascular Access
+      document.querySelectorAll('.va-side, .va-type').forEach(el => {
+        el.addEventListener('change', buildVaFromChecks);
+      });
 
       try {
         await liff.init({ liffId: LIFF_ID });
@@ -379,15 +452,59 @@
           reporterDisplayName = profile.displayName;
           document.getElementById('userProfileBadge').innerHTML = `<i class="bi bi-person-check-fill"></i> ${reporterDisplayName}`;
         } else {
-          document.getElementById('userProfileBadge').innerHTML = `<i class="bi bi-globe"></i> โหมดเว็บเบราว์เซอร์`;
+          document.getElementById('userProfileBadge').innerHTML = `<i class="bi bi-globe"></i> เว็บเบราว์เซอร์`;
         }
       } catch (err) {
-        console.error('LIFF Init Error:', err);
-        document.getElementById('userProfileBadge').innerHTML = `<i class="bi bi-exclamation-circle"></i> พร้อมใช้งาน`;
+        document.getElementById('userProfileBadge').innerHTML = `<i class="bi bi-check-circle"></i> พร้อมใช้งาน`;
       }
     });
 
-    // บีบอัดรูปภาพก่อนอัปโหลดเพื่อให้เร็วและคมชัดอ่านตัวหนังสือออก
+    function buildVaFromChecks() {
+      const sides = Array.from(document.querySelectorAll('.va-side:checked')).map(c => c.value);
+      const types = Array.from(document.querySelectorAll('.va-type:checked')).map(c => c.value);
+      document.getElementById('vascularAccess').value = [...sides, ...types].join(' ');
+    }
+
+    function syncVaText() {
+      // คงข้อความที่ผู้ใช้พิมพ์เพิ่มเติมเองไว้ในช่อง vascularAccess
+    }
+
+    function toggleNoComp(noCompEl) {
+      if (noCompEl.checked) {
+        document.querySelectorAll('.comp-check').forEach(c => {
+          if (c !== noCompEl) c.checked = false;
+        });
+        document.getElementById('intraComplication').value = 'No complication';
+      } else {
+        updateCompText();
+      }
+    }
+
+    function updateCompText() {
+      const noCompEl = document.getElementById('comp_none');
+      const selected = Array.from(document.querySelectorAll('.comp-check:checked'))
+        .map(c => c.value)
+        .filter(v => v !== 'No complication');
+
+      if (selected.length > 0) {
+        noCompEl.checked = false;
+        document.getElementById('intraComplication').value = selected.join(', ');
+      } else {
+        noCompEl.checked = true;
+        document.getElementById('intraComplication').value = 'No complication';
+      }
+    }
+
+    function syncCompChecksFromText() {
+      const val = document.getElementById('intraComplication').value.trim().toLowerCase();
+      if (!val || val === 'no complication') {
+        document.getElementById('comp_none').checked = true;
+        document.querySelectorAll('.comp-check').forEach(c => {
+          if (c.id !== 'comp_none') c.checked = false;
+        });
+      }
+    }
+
     function handleImageUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -408,8 +525,7 @@
 
           canvas.width = width;
           canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
 
           compressedBase64 = canvas.toDataURL('image/jpeg', 0.82);
           document.getElementById('imagePreview').src = compressedBase64;
@@ -426,10 +542,9 @@
       document.getElementById('previewContainer').classList.add('d-none');
     }
 
-    // สร้างการ์ด LINE Flex Message โทนสีครีมแบบมืออาชีพ
     function buildCreamFlexMessage(formData, fileUrl, directImageUrl) {
       const dateStr = `${formData.day}/${formData.month}/${formData.year}`;
-      
+
       const flexBubble = {
         type: 'bubble',
         size: 'mega',
@@ -507,16 +622,12 @@
                 },
                 {
                   type: 'text',
-                  text: `ตึก/แผนก: ${formData.admittedDept} | ฟอกที่: ${formData.setHdAt}`,
+                  text: `ตึก: ${formData.admittedDept} | HD at: ${formData.setHdAt} | VA: ${formData.vascularAccess || '-'}`,
                   size: 'xs',
                   color: '#7A5C38',
                   wrap: true
                 },
-                {
-                  type: 'separator',
-                  margin: 'sm',
-                  color: '#E6DCCB'
-                },
+                { type: 'separator', margin: 'sm', color: '#E6DCCB' },
                 {
                   type: 'text',
                   text: `Dx: ${formData.dx}`,
@@ -560,7 +671,7 @@
                   layout: 'horizontal',
                   contents: [
                     { type: 'text', text: 'Set UF / Net:', size: 'xs', color: '#8C6D46', flex: 2 },
-                    { type: 'text', text: `${formData.setUf} ml / ${formData.ufNet} ml`, size: 'xs', weight: 'bold', color: '#2C251E', flex: 4 }
+                    { type: 'text', text: `${formData.setUf} / ${formData.ufNet} ml`, size: 'xs', weight: 'bold', color: '#2C251E', flex: 4 }
                   ]
                 },
                 {
@@ -568,7 +679,15 @@
                   layout: 'horizontal',
                   contents: [
                     { type: 'text', text: 'Intra HD:', size: 'xs', color: '#8C6D46', flex: 2 },
-                    { type: 'text', text: formData.intraComplication, size: 'xs', weight: 'bold', color: formData.intraComplication.toLowerCase() === 'no complication' ? '#2E7D32' : '#C62828', flex: 4, wrap: true }
+                    {
+                      type: 'text',
+                      text: formData.intraComplication,
+                      size: 'xs',
+                      weight: 'bold',
+                      color: formData.intraComplication.toLowerCase() === 'no complication' ? '#2E7D32' : '#C62828',
+                      flex: 4,
+                      wrap: true
+                    }
                   ]
                 },
                 {
@@ -633,7 +752,6 @@
         }
       };
 
-      // แนบรูปภาพ HD Sheet ด้านบนสุดของการ์ด Flex หากมีการอัปโหลดรูป
       if (directImageUrl) {
         flexBubble.hero = {
           type: 'image',
@@ -657,7 +775,6 @@
       ];
     }
 
-    // ส่งข้อมูลเมื่อกดปุ่มบันทึก
     document.getElementById('hdReportForm').addEventListener('submit', async function(e) {
       e.preventDefault();
 
@@ -692,8 +809,7 @@
       };
 
       Swal.fire({
-        title: 'กำลังบันทึกข้อมูลและอัปโหลดไฟล์...',
-        text: 'กรุณารอสักครู่ ระบบกำลังส่งข้อมูลลงทะเบียน HD',
+        title: 'กำลังบันทึกข้อมูล...',
         allowOutsideClick: false,
         didOpen: () => Swal.showLoading()
       });
@@ -706,21 +822,18 @@
         const result = await response.json();
 
         if (result.status !== 'success') {
-          throw new Error(result.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+          throw new Error(result.message || 'บันทึกข้อมูลไม่สำเร็จ');
         }
 
-        // สร้าง Flex Message พร้อมรูปภาพและลิงก์
         const messages = buildCreamFlexMessage(payload, result.fileUrl, result.directImageUrl);
 
-        // ส่งเข้ากลุ่ม LINE โดยไม่เสียโควต้าผ่าน ShareTargetPicker
         if (liff.isApiAvailable('shareTargetPicker')) {
           Swal.close();
           const shareRes = await liff.shareTargetPicker(messages);
           if (shareRes) {
             await Swal.fire({
               icon: 'success',
-              title: 'ส่งรายงานและบันทึกสำเร็จ!',
-              text: 'ลงข้อมูลในชีต HDรายวัน และส่งเข้ากลุ่มเรียบร้อยแล้ว',
+              title: 'บันทึกและส่งสำเร็จ',
               confirmButtonColor: '#8C6D46'
             });
             if (liff.isInClient()) {
@@ -733,21 +846,18 @@
             Swal.fire({
               icon: 'info',
               title: 'บันทึกข้อมูลลงชีตแล้ว',
-              text: 'คุณยกเลิกการเลือกกลุ่มส่งข้อความ แต่ข้อมูลถูกบันทึกในชีตเรียบร้อยแล้ว',
               confirmButtonColor: '#8C6D46'
             });
           }
         } else {
           Swal.fire({
             icon: 'success',
-            title: 'บันทึกข้อมูลลงชีตสำเร็จ!',
-            html: 'บันทึกข้อมูลและรูปภาพเรียบร้อยแล้ว<br><small class="text-muted">(เปิดผ่านแอป LINE เพื่อส่งการ์ด Flex เข้ากลุ่มได้ทันที)</small>',
+            title: 'บันทึกข้อมูลลงชีตสำเร็จ',
             confirmButtonColor: '#8C6D46'
           });
         }
 
       } catch (error) {
-        console.error(error);
         Swal.fire({
           icon: 'error',
           title: 'เกิดข้อผิดพลาด',
