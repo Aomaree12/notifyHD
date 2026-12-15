@@ -1,1 +1,761 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ระบบรายงานเคสและบันทึกทะเบียน HD | สถาบันบำราศนราดูร</title>
+  
+  <!-- Bootstrap 5 & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Google Fonts: Sarabun -->
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- LINE LIFF SDK -->
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 
+  <style>
+    :root {
+      --cream-bg: #FAF6F0;
+      --cream-card: #FFFFFF;
+      --cream-accent: #F3EAD8;
+      --gold-primary: #8C6D46;
+      --gold-dark: #5C4326;
+      --text-main: #2C251E;
+      --border-soft: #E6DCCB;
+    }
+
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--cream-bg);
+      color: var(--text-main);
+      padding-bottom: 40px;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #6E5233 0%, #9A7B54 100%);
+      color: #FFFDF9;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      padding: 22px 20px 26px;
+      box-shadow: 0 6px 20px rgba(92, 67, 38, 0.15);
+      margin-bottom: 20px;
+    }
+
+    .card-custom {
+      background-color: var(--cream-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      box-shadow: 0 4px 16px rgba(140, 109, 70, 0.06);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--gold-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px dashed var(--border-soft);
+    }
+
+    .form-label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #4A3E31;
+      margin-bottom: 4px;
+    }
+
+    .form-control, .form-select {
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background-color: #FFFDF9;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 0 0.2rem rgba(140, 109, 70, 0.15);
+      background-color: #FFFFFF;
+    }
+
+    .upload-box {
+      border: 2px dashed #C7B293;
+      border-radius: 18px;
+      background-color: #FAF6F0;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .upload-box:hover {
+      background-color: #F3EAD8;
+      border-color: var(--gold-primary);
+    }
+
+    #previewContainer img {
+      max-height: 260px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .btn-cream-primary {
+      background: linear-gradient(135deg, #7A5C38 0%, #9E7D54 100%);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 20px;
+      font-weight: 600;
+      font-size: 1.05rem;
+      box-shadow: 0 4px 14px rgba(122, 92, 56, 0.25);
+      transition: transform 0.15s;
+    }
+
+    .btn-cream-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-cream-outline {
+      background-color: #FFFDF9;
+      color: var(--gold-dark);
+      border: 1.5px solid var(--gold-primary);
+      border-radius: 16px;
+      padding: 12px 18px;
+      font-weight: 600;
+    }
+
+    .badge-user {
+      background-color: rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="app-header text-center">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <span class="badge-user"><i class="bi bi-hospital"></i> หน่วยไตเทียม บำราศฯ</span>
+      <span class="badge-user" id="userProfileBadge"><i class="bi bi-person-circle"></i> กำลังเชื่อมต่อ...</span>
+    </div>
+    <h4 class="fw-bold mb-1">รายงานเคส & บันทึกทะเบียน HD</h4>
+    <p class="mb-0 small opacity-75">ส่งการ์ดรายงานเข้ากลุ่มแพทย์พร้อมอัปโหลดลงทะเบียนอัตโนมัติ</p>
+  </div>
+
+  <div class="container" style="max-width: 680px;">
+    <form id="hdReportForm">
+      
+      <!-- ส่วนที่ 1: ข้อมูลผู้ป่วยและวันที่ -->
+      <div class="card-custom">
+        <div class="section-title">
+          <i class="bi bi-person-vcard-fill"></i> 1. ข้อมูลผู้ป่วยและวันที่รับบริการ
+        </div>
+        <div class="row g-3">
+          <div class="col-4">
+            <label class="form-label">วันที่</label>
+            <input type="number" class="form-control" id="day" min="1" max="31" required>
+          </div>
+          <div class="col-4">
+            <label class="form-label">เดือน</label>
+            <input type="number" class="form-control" id="month" min="1" max="12" required>
+          </div>
+          <div class="col-4">
+            <label class="form-label">ปี (ค.ศ.)</label>
+            <input type="number" class="form-control" id="year" required>
+          </div>
+
+          <div class="col-5">
+            <label class="form-label">HN <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="hn" placeholder="เช่น 1684712" required>
+          </div>
+          <div class="col-7">
+            <label class="form-label">ชื่อ - นามสกุล <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="patientName" placeholder="เช่น คุณประภาพร พรมนา" required>
+          </div>
+
+          <div class="col-6">
+            <label class="form-label">แผนก Admitted / ตึก</label>
+            <input type="text" class="form-control" id="admittedDept" placeholder="เช่น 7/6, ICU, OPD" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Set HD at (สถานที่ฟอก)</label>
+            <select class="form-select" id="setHdAt">
+              <option value="4/2">4/2 (หน่วยไตเทียม)</option>
+              <option value="ICU">ICU</option>
+              <option value="7/6">7/6</option>
+              <option value="7/4">7/4</option>
+              <option value="7/2">7/2</option>
+              <option value="5/1">5/1</option>
+              <option value="5/2">5/2</option>
+              <option value="อื่นๆ">อื่นๆ (ระบุในหมายเหตุ)</option>
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Diagnosis (Dx) <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="dx" placeholder="เช่น AKI on top CKD" required>
+          </div>
+
+          <div class="col-4">
+            <label class="form-label">ประเภทเคส</label>
+            <select class="form-select" id="caseType">
+              <option value="AKI">AKI</option>
+              <option value="Chronic">Chronic</option>
+            </select>
+          </div>
+          <div class="col-4">
+            <label class="form-label">สิทธิ์การรักษา</label>
+            <select class="form-select" id="insurance">
+              <option value="จ่ายตรง">จ่ายตรง</option>
+              <option value="บัตรทอง">บัตรทอง</option>
+              <option value="ปกส">ปกส.</option>
+              <option value="รัฐวิสาหกิจ">รัฐวิสาหกิจ</option>
+              <option value="เงินสด">เงินสด</option>
+            </select>
+          </div>
+          <div class="col-4">
+            <label class="form-label">Vascular Access</label>
+            <input type="text" class="form-control" id="vascularAccess" placeholder="เช่น Rt IJ DLC">
+          </div>
+
+          <div class="col-6">
+            <label class="form-label">EID</label>
+            <select class="form-select" id="eid">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label">B24</label>
+            <select class="form-select" id="b24">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ส่วนที่ 2: อาการทางคลินิกและรายละเอียดการฟอกเลือด -->
+      <div class="card-custom">
+        <div class="section-title">
+          <i class="bi bi-heart-pulse-fill"></i> 2. อาการทางคลินิก & ข้อมูลการฟอกเลือด
+        </div>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">อาการทั่วไป / สัญญาณชีพสำคัญ <span class="text-danger">*</span></label>
+            <textarea class="form-control" id="generalSymptoms" rows="3" placeholder="เช่น E4V5M6 อ่อนเพลีย เวียนศีรษะ นอนราบไม่ได้ หายใจ room air O2 sat = 85-88%, on CNL 3 LPM O2 sat = 97-99%" required></textarea>
+          </div>
+
+          <div class="col-6">
+            <label class="form-label">On O2</label>
+            <input type="text" class="form-control" id="onO2" value="Room air" placeholder="เช่น Room air, CNL 3 LPM, HFNC">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Pre HD On Inotrope</label>
+            <select class="form-select" id="preHdInotrope">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+
+          <div class="col-4">
+            <label class="form-label">Time (hr.)</label>
+            <input type="text" class="form-control" id="hdTime" value="4" placeholder="เช่น 4">
+          </div>
+          <div class="col-4">
+            <label class="form-label">Set UF (ml)</label>
+            <input type="number" class="form-control" id="setUf" placeholder="เช่น 2700" required>
+          </div>
+          <div class="col-4">
+            <label class="form-label">UF Net (ml)</label>
+            <input type="number" class="form-control" id="ufNet" placeholder="เช่น 2300" required>
+          </div>
+
+          <div class="col-6">
+            <label class="form-label">Intra HD Complication</label>
+            <input type="text" class="form-control" id="intraComplication" value="No complication" placeholder="เช่น Hypotension">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Post HD Complication</label>
+            <input type="text" class="form-control" id="postComplication" value="No complication" placeholder="เช่น No complication">
+          </div>
+
+          <div class="col-6">
+            <label class="form-label">Post HD ปรับเพิ่ม Rate Inotrope</label>
+            <select class="form-select" id="postHdInotrope">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Risk Register</label>
+            <select class="form-select" id="riskRegister">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">หมายเหตุเพิ่มเติม</label>
+            <input type="text" class="form-control" id="note" placeholder="ระบุรายละเอียดเพิ่มเติม (ถ้ามี)">
+          </div>
+        </div>
+      </div>
+
+      <!-- ส่วนที่ 3: แนบไฟล์ภาพ HD Sheet -->
+      <div class="card-custom">
+        <div class="section-title">
+          <i class="bi bi-file-earmark-medical-fill"></i> 3. แนบภาพถ่ายใบ HD Sheet
+        </div>
+        <div class="upload-box" onclick="document.getElementById('hdSheetFile').click()">
+          <i class="bi bi-camera-fill fs-1" style="color: var(--gold-primary);"></i>
+          <div class="fw-bold mt-2">แตะเพื่อถ่ายภาพ หรือเลือกรูปใบ HD Sheet</div>
+          <div class="small text-muted">ระบบจะบีบอัดภาพอัตโนมัติ บันทึกลง Drive และแสดงในการ์ด Flex</div>
+          <input type="file" id="hdSheetFile" accept="image/*" class="d-none" onchange="handleImageUpload(event)">
+        </div>
+        <div id="previewContainer" class="text-center mt-3 d-none">
+          <img id="imagePreview" src="" alt="HD Sheet Preview" class="img-fluid mb-2">
+          <div>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="clearImage()">
+              <i class="bi bi-trash"></i> ลบรูปภาพ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ปุ่มดำเนินการ -->
+      <div class="d-grid gap-2 mt-4">
+        <button type="submit" class="btn btn-cream-primary" id="btnSubmit">
+          <i class="bi bi-send-check-fill me-2"></i> บันทึกข้อมูล & ส่งเข้ากลุ่ม LINE
+        </button>
+        <a href="https://docs.google.com/spreadsheets/d/1OXRHKsgDZUwnH8MVS9OCROTDGFe9hglNVwgA4EVeZNg/edit?usp=sharing" target="_blank" class="btn btn-cream-outline text-center">
+          <i class="bi bi-table me-2"></i> เปิดดูตารางทะเบียน HD (Google Sheets)
+        </a>
+      </div>
+
+    </form>
+
+    <div class="text-center mt-4 small text-muted">
+      หน่วยไตเทียม สถาบันบำราศนราดูร • พัฒนาโดย @Aomaree2026
+    </div>
+  </div>
+
+  <script>
+    // ตั้งค่า Config หลัก
+    const LIFF_ID = '2007478637-BvOSN4J3';
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbx5f6YVYpEVMbkiDJ34dKSa0pToDkv5e6bDiUVqocIep3LXXxx1ivp0-DZMY4bN7mT3kw/exec';
+    const LIFF_URL = 'https://liff.line.me/2007478637-BvOSN4J3';
+    const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1OXRHKsgDZUwnH8MVS9OCROTDGFe9hglNVwgA4EVeZNg/edit?usp=sharing';
+
+    let compressedBase64 = '';
+    let compressedMime = 'image/jpeg';
+    let reporterDisplayName = 'พยาบาลไตเทียม';
+
+    // กำหนดวันที่ปัจจุบันอัตโนมัติ
+    window.addEventListener('DOMContentLoaded', async () => {
+      const today = new Date();
+      document.getElementById('day').value = today.getDate();
+      document.getElementById('month').value = today.getMonth() + 1;
+      document.getElementById('year').value = today.getFullYear();
+
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (liff.isLoggedIn()) {
+          const profile = await liff.getProfile();
+          reporterDisplayName = profile.displayName;
+          document.getElementById('userProfileBadge').innerHTML = `<i class="bi bi-person-check-fill"></i> ${reporterDisplayName}`;
+        } else {
+          document.getElementById('userProfileBadge').innerHTML = `<i class="bi bi-globe"></i> โหมดเว็บเบราว์เซอร์`;
+        }
+      } catch (err) {
+        console.error('LIFF Init Error:', err);
+        document.getElementById('userProfileBadge').innerHTML = `<i class="bi bi-exclamation-circle"></i> พร้อมใช้งาน`;
+      }
+    });
+
+    // บีบอัดรูปภาพก่อนอัปโหลดเพื่อให้เร็วและคมชัดอ่านตัวหนังสือออก
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 1280;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          compressedBase64 = canvas.toDataURL('image/jpeg', 0.82);
+          document.getElementById('imagePreview').src = compressedBase64;
+          document.getElementById('previewContainer').classList.remove('d-none');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImage() {
+      compressedBase64 = '';
+      document.getElementById('hdSheetFile').value = '';
+      document.getElementById('previewContainer').classList.add('d-none');
+    }
+
+    // สร้างการ์ด LINE Flex Message โทนสีครีมแบบมืออาชีพ
+    function buildCreamFlexMessage(formData, fileUrl, directImageUrl) {
+      const dateStr = `${formData.day}/${formData.month}/${formData.year}`;
+      
+      const flexBubble = {
+        type: 'bubble',
+        size: 'mega',
+        styles: {
+          header: { backgroundColor: '#F3EAD8' },
+          body: { backgroundColor: '#FAF6F0' },
+          footer: { backgroundColor: '#F3EAD8' }
+        },
+        header: {
+          type: 'box',
+          layout: 'vertical',
+          paddingAll: '16px',
+          contents: [
+            {
+              type: 'box',
+              layout: 'horizontal',
+              contents: [
+                {
+                  type: 'text',
+                  text: 'รายงานเคสฟอกเลือด (HD)',
+                  weight: 'bold',
+                  size: 'md',
+                  color: '#5C4326',
+                  flex: 1
+                },
+                {
+                  type: 'text',
+                  text: dateStr,
+                  size: 'xs',
+                  color: '#8C6D46',
+                  align: 'end',
+                  gravity: 'center'
+                }
+              ]
+            },
+            {
+              type: 'text',
+              text: 'หน่วยไตเทียม สถาบันบำราศนราดูร',
+              size: 'xs',
+              color: '#8C6D46',
+              margin: 'xs'
+            }
+          ]
+        },
+        body: {
+          type: 'box',
+          layout: 'vertical',
+          paddingAll: '16px',
+          spacing: 'sm',
+          contents: [
+            {
+              type: 'text',
+              text: 'เรียนคุณหมอค่ะ',
+              weight: 'bold',
+              size: 'sm',
+              color: '#5C4326'
+            },
+            {
+              type: 'box',
+              layout: 'vertical',
+              backgroundColor: '#FFFFFF',
+              cornerRadius: '12px',
+              paddingAll: '12px',
+              borderWidth: '1px',
+              borderColor: '#E6DCCB',
+              spacing: 'xs',
+              contents: [
+                {
+                  type: 'text',
+                  text: `${formData.patientName} (HN: ${formData.hn})`,
+                  weight: 'bold',
+                  size: 'md',
+                  color: '#2C251E',
+                  wrap: true
+                },
+                {
+                  type: 'text',
+                  text: `ตึก/แผนก: ${formData.admittedDept} | ฟอกที่: ${formData.setHdAt}`,
+                  size: 'xs',
+                  color: '#7A5C38',
+                  wrap: true
+                },
+                {
+                  type: 'separator',
+                  margin: 'sm',
+                  color: '#E6DCCB'
+                },
+                {
+                  type: 'text',
+                  text: `Dx: ${formData.dx}`,
+                  size: 'sm',
+                  weight: 'bold',
+                  color: '#4A3E31',
+                  wrap: true,
+                  margin: 'sm'
+                },
+                {
+                  type: 'text',
+                  text: formData.generalSymptoms,
+                  size: 'xs',
+                  color: '#2C251E',
+                  wrap: true,
+                  margin: 'xs'
+                }
+              ]
+            },
+            {
+              type: 'box',
+              layout: 'vertical',
+              backgroundColor: '#FFFFFF',
+              cornerRadius: '12px',
+              paddingAll: '12px',
+              borderWidth: '1px',
+              borderColor: '#E6DCCB',
+              spacing: 'xs',
+              margin: 'sm',
+              contents: [
+                {
+                  type: 'box',
+                  layout: 'horizontal',
+                  contents: [
+                    { type: 'text', text: 'Time:', size: 'xs', color: '#8C6D46', flex: 2 },
+                    { type: 'text', text: `${formData.hdTime} hr.`, size: 'xs', weight: 'bold', color: '#2C251E', flex: 4 }
+                  ]
+                },
+                {
+                  type: 'box',
+                  layout: 'horizontal',
+                  contents: [
+                    { type: 'text', text: 'Set UF / Net:', size: 'xs', color: '#8C6D46', flex: 2 },
+                    { type: 'text', text: `${formData.setUf} ml / ${formData.ufNet} ml`, size: 'xs', weight: 'bold', color: '#2C251E', flex: 4 }
+                  ]
+                },
+                {
+                  type: 'box',
+                  layout: 'horizontal',
+                  contents: [
+                    { type: 'text', text: 'Intra HD:', size: 'xs', color: '#8C6D46', flex: 2 },
+                    { type: 'text', text: formData.intraComplication, size: 'xs', weight: 'bold', color: formData.intraComplication.toLowerCase() === 'no complication' ? '#2E7D32' : '#C62828', flex: 4, wrap: true }
+                  ]
+                },
+                {
+                  type: 'box',
+                  layout: 'horizontal',
+                  contents: [
+                    { type: 'text', text: 'Post HD:', size: 'xs', color: '#8C6D46', flex: 2 },
+                    { type: 'text', text: formData.postComplication, size: 'xs', weight: 'bold', color: '#2C251E', flex: 4, wrap: true }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        footer: {
+          type: 'box',
+          layout: 'vertical',
+          spacing: 'sm',
+          paddingAll: '14px',
+          contents: [
+            {
+              type: 'button',
+              style: 'primary',
+              color: '#8C6D46',
+              height: 'sm',
+              action: {
+                type: 'uri',
+                label: 'รายงานเคส HD วันต่อไป',
+                uri: LIFF_URL
+              }
+            },
+            {
+              type: 'box',
+              layout: 'horizontal',
+              spacing: 'sm',
+              contents: [
+                ...(fileUrl ? [{
+                  type: 'button',
+                  style: 'secondary',
+                  color: '#E6DCCB',
+                  height: 'sm',
+                  action: {
+                    type: 'uri',
+                    label: 'ดูใบ HD Sheet',
+                    uri: fileUrl
+                  }
+                }] : []),
+                {
+                  type: 'button',
+                  style: 'secondary',
+                  color: '#E6DCCB',
+                  height: 'sm',
+                  action: {
+                    type: 'uri',
+                    label: 'ดูทะเบียนชีต',
+                    uri: SHEET_URL
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      };
+
+      // แนบรูปภาพ HD Sheet ด้านบนสุดของการ์ด Flex หากมีการอัปโหลดรูป
+      if (directImageUrl) {
+        flexBubble.hero = {
+          type: 'image',
+          url: directImageUrl,
+          size: 'full',
+          aspectRatio: '4:3',
+          aspectMode: 'cover',
+          action: {
+            type: 'uri',
+            uri: fileUrl || directImageUrl
+          }
+        };
+      }
+
+      return [
+        {
+          type: 'flex',
+          altText: `รายงานเคส HD: ${formData.patientName} (HN: ${formData.hn})`,
+          contents: flexBubble
+        }
+      ];
+    }
+
+    // ส่งข้อมูลเมื่อกดปุ่มบันทึก
+    document.getElementById('hdReportForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const payload = {
+        day: document.getElementById('day').value,
+        month: document.getElementById('month').value,
+        year: document.getElementById('year').value,
+        hn: document.getElementById('hn').value.trim(),
+        patientName: document.getElementById('patientName').value.trim(),
+        admittedDept: document.getElementById('admittedDept').value.trim(),
+        setHdAt: document.getElementById('setHdAt').value,
+        dx: document.getElementById('dx').value.trim(),
+        caseType: document.getElementById('caseType').value,
+        insurance: document.getElementById('insurance').value,
+        vascularAccess: document.getElementById('vascularAccess').value.trim(),
+        eid: document.getElementById('eid').value,
+        b24: document.getElementById('b24').value,
+        generalSymptoms: document.getElementById('generalSymptoms').value.trim(),
+        onO2: document.getElementById('onO2').value.trim(),
+        preHdInotrope: document.getElementById('preHdInotrope').value,
+        hdTime: document.getElementById('hdTime').value.trim(),
+        setUf: document.getElementById('setUf').value,
+        ufNet: document.getElementById('ufNet').value,
+        intraComplication: document.getElementById('intraComplication').value.trim(),
+        postComplication: document.getElementById('postComplication').value.trim(),
+        postHdInotrope: document.getElementById('postHdInotrope').value,
+        riskRegister: document.getElementById('riskRegister').value,
+        note: document.getElementById('note').value.trim(),
+        reporterName: reporterDisplayName,
+        imageBase64: compressedBase64,
+        imageMimeType: compressedMime
+      };
+
+      Swal.fire({
+        title: 'กำลังบันทึกข้อมูลและอัปโหลดไฟล์...',
+        text: 'กรุณารอสักครู่ ระบบกำลังส่งข้อมูลลงทะเบียน HD',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        const response = await fetch(GAS_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+
+        if (result.status !== 'success') {
+          throw new Error(result.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+        }
+
+        // สร้าง Flex Message พร้อมรูปภาพและลิงก์
+        const messages = buildCreamFlexMessage(payload, result.fileUrl, result.directImageUrl);
+
+        // ส่งเข้ากลุ่ม LINE โดยไม่เสียโควต้าผ่าน ShareTargetPicker
+        if (liff.isApiAvailable('shareTargetPicker')) {
+          Swal.close();
+          const shareRes = await liff.shareTargetPicker(messages);
+          if (shareRes) {
+            await Swal.fire({
+              icon: 'success',
+              title: 'ส่งรายงานและบันทึกสำเร็จ!',
+              text: 'ลงข้อมูลในชีต HDรายวัน และส่งเข้ากลุ่มเรียบร้อยแล้ว',
+              confirmButtonColor: '#8C6D46'
+            });
+            if (liff.isInClient()) {
+              liff.closeWindow();
+            } else {
+              document.getElementById('hdReportForm').reset();
+              clearImage();
+            }
+          } else {
+            Swal.fire({
+              icon: 'info',
+              title: 'บันทึกข้อมูลลงชีตแล้ว',
+              text: 'คุณยกเลิกการเลือกกลุ่มส่งข้อความ แต่ข้อมูลถูกบันทึกในชีตเรียบร้อยแล้ว',
+              confirmButtonColor: '#8C6D46'
+            });
+          }
+        } else {
+          Swal.fire({
+            icon: 'success',
+            title: 'บันทึกข้อมูลลงชีตสำเร็จ!',
+            html: 'บันทึกข้อมูลและรูปภาพเรียบร้อยแล้ว<br><small class="text-muted">(เปิดผ่านแอป LINE เพื่อส่งการ์ด Flex เข้ากลุ่มได้ทันที)</small>',
+            confirmButtonColor: '#8C6D46'
+          });
+        }
+
+      } catch (error) {
+        console.error(error);
+        Swal.fire({
+          icon: 'error',
+          title: 'เกิดข้อผิดพลาด',
+          text: error.message,
+          confirmButtonColor: '#8C6D46'
+        });
+      }
+    });
+  </script>
+</body>
+</html>
