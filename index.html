@@ -100,7 +100,6 @@
       padding: 10px 14px;
       border-bottom: 1px solid #F3EAD8;
       cursor: pointer;
-      transition: background-color 0.15s;
     }
 
     .hn-item:last-child {
@@ -160,15 +159,6 @@
       box-shadow: 0 4px 14px rgba(122, 92, 56, 0.25);
     }
 
-    .btn-cream-outline {
-      background-color: #FFFDF9;
-      color: var(--gold-dark);
-      border: 1.5px solid var(--gold-primary);
-      border-radius: 16px;
-      padding: 11px 16px;
-      font-weight: 600;
-    }
-
     .badge-user {
       background-color: rgba(255, 255, 255, 0.18);
       border-radius: 20px;
@@ -207,9 +197,8 @@
             <input type="number" class="form-control" id="year" required>
           </div>
 
-          <!-- ช่อง HN พิมพ์บางส่วนเพื่อดึงรายชื่อ -->
           <div class="col-5 position-relative">
-            <label class="form-label">HN (พิมพ์เพื่อค้นหา)</label>
+            <label class="form-label">HN</label>
             <input type="text" class="form-control" id="hn" oninput="filterPatientsByHn()" onfocus="filterPatientsByHn()" required>
             <div id="hnDropdown" class="hn-dropdown d-none"></div>
           </div>
@@ -343,7 +332,7 @@
             <input type="number" class="form-control" id="ufNet" required>
           </div>
 
-          <!-- ภาวะแทรกซ้อนแบบ Checkbox เลือกได้หลายตัว + ตัวเลือก "อื่นๆ" พิมพ์เอง -->
+          <!-- ภาวะแทรกซ้อน -->
           <div class="col-12">
             <label class="form-label">ภาวะแทรกซ้อนขณะฟอก</label>
             <div class="pick-box">
@@ -399,12 +388,11 @@
                 <div class="col-12">
                   <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="comp_other_check" onchange="toggleOtherCompInput()">
-                    <label class="form-check-label fw-bold" style="color: var(--gold-dark);" for="comp_other_check">อื่นๆ (พิมพ์เพิ่มเอง)</label>
+                    <label class="form-check-label fw-bold" style="color: var(--gold-dark);" for="comp_other_check">อื่นๆ</label>
                   </div>
                 </div>
               </div>
 
-              <!-- ช่องพิมพ์ภาวะแทรกซ้อนเพิ่มเติมเมื่อเลือก "อื่นๆ" -->
               <div id="otherCompBox" class="mt-2 d-none">
                 <input type="text" class="form-control form-control-sm" id="compOtherCustomText" oninput="updateCompText()">
               </div>
@@ -457,13 +445,10 @@
         </div>
       </div>
 
-      <div class="d-grid gap-2 mt-3">
+      <div class="d-grid mt-3">
         <button type="submit" class="btn btn-cream-primary" id="btnSubmit">
           <i class="bi bi-send-check-fill me-2"></i> บันทึกข้อมูล & ส่งเข้ากลุ่ม LINE
         </button>
-        <a href="https://docs.google.com/spreadsheets/d/1OXRHKsgDZUwnH8MVS9OCROTDGFe9hglNVwgA4EVeZNg/edit?usp=sharing" target="_blank" class="btn btn-cream-outline text-center">
-          <i class="bi bi-table me-2"></i> เปิดดูตารางทะเบียน HD
-        </a>
       </div>
 
     </form>
@@ -473,7 +458,6 @@
     const LIFF_ID = '2007478637-BvOSN4J3';
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbx5f6YVYpEVMbkiDJ34dKSa0pToDkv5e6bDiUVqocIep3LXXxx1ivp0-DZMY4bN7mT3kw/exec';
     const LIFF_URL = 'https://liff.line.me/2007478637-BvOSN4J3';
-    const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1OXRHKsgDZUwnH8MVS9OCROTDGFe9hglNVwgA4EVeZNg/edit?usp=sharing';
 
     let compressedBase64 = '';
     let compressedMime = 'image/jpeg';
@@ -490,14 +474,12 @@
         el.addEventListener('change', buildVaFromChecks);
       });
 
-      // ปิด dropdown HN เมื่อคลิกด้านนอก
       document.addEventListener('click', (e) => {
         if (!e.target.closest('#hn') && !e.target.closest('#hnDropdown')) {
           document.getElementById('hnDropdown').classList.add('d-none');
         }
       });
 
-      // ดึงรายชื่อ HN ล่วงหน้าเพื่อให้ค้นหาได้ไว
       loadPatientsFromSheet();
 
       try {
@@ -514,12 +496,25 @@
       }
     });
 
+    // เรียก API แบบ text/plain เพื่อความเสถียรสูงสุดกับ Google Apps Script
+    async function callGasApi(action, dataObj) {
+      if (action === 'getPatients') {
+        const res = await fetch(`${GAS_URL}?action=getPatients`);
+        return await res.json();
+      }
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, data: dataObj })
+      });
+      return await res.json();
+    }
+
     async function loadPatientsFromSheet() {
       try {
-        const res = await fetch(`${GAS_URL}?action=getPatients`);
-        const data = await res.json();
-        if (data.status === 'success' && Array.isArray(data.patients)) {
-          patientList = data.patients;
+        const res = await callGasApi('getPatients', {});
+        if (res.ok && Array.isArray(res.patients)) {
+          patientList = res.patients;
         }
       } catch (err) {
         console.error('Load patients error:', err);
@@ -552,7 +547,6 @@
         </div>
       `).join('');
 
-      // เก็บรายการที่กรองไว้ชั่วคราวเพื่อเลือกง่าย
       window._currentMatches = matches;
       dropdown.classList.remove('d-none');
     }
@@ -586,24 +580,19 @@
       }
 
       if (p.b24) {
-        const b24Val = p.b24.toLowerCase() === 'yes' ? 'Yes' : 'No';
-        document.getElementById('b24').value = b24Val;
+        document.getElementById('b24').value = p.b24.toLowerCase() === 'yes' ? 'Yes' : 'No';
       }
 
       if (p.vascularAccess) {
         document.getElementById('vascularAccess').value = p.vascularAccess;
-        applyVaChecksFromString(p.vascularAccess);
+        const lower = p.vascularAccess.toLowerCase();
+        document.querySelectorAll('.va-side, .va-type').forEach(chk => {
+          chk.checked = lower.includes(chk.value.toLowerCase());
+        });
       }
 
       document.getElementById('hnDropdown').classList.add('d-none');
     };
-
-    function applyVaChecksFromString(vaStr) {
-      const lower = vaStr.toLowerCase();
-      document.querySelectorAll('.va-side, .va-type').forEach(chk => {
-        chk.checked = lower.includes(chk.value.toLowerCase());
-      });
-    }
 
     function escapeHtml(str) {
       return String(str)
@@ -708,8 +697,37 @@
       document.getElementById('previewContainer').classList.add('d-none');
     }
 
+    // การ์ด Flex โทนสีครีมมืออาชีพ (ไม่มีปุ่มเปิดดูในชีตตามที่แจ้ง)
     function buildCreamFlexMessage(formData, fileUrl, directImageUrl) {
       const dateStr = `${formData.day}/${formData.month}/${formData.year}`;
+
+      const footerButtons = [
+        {
+          type: 'button',
+          style: 'primary',
+          color: '#8C6D46',
+          height: 'sm',
+          action: {
+            type: 'uri',
+            label: 'รายงานเคส HD วันต่อไป',
+            uri: LIFF_URL
+          }
+        }
+      ];
+
+      if (fileUrl) {
+        footerButtons.push({
+          type: 'button',
+          style: 'secondary',
+          color: '#E6DCCB',
+          height: 'sm',
+          action: {
+            type: 'uri',
+            label: 'เปิดดูใบ HD Sheet',
+            uri: fileUrl
+          }
+        });
+      }
 
       const flexBubble = {
         type: 'bubble',
@@ -873,48 +891,7 @@
           layout: 'vertical',
           spacing: 'sm',
           paddingAll: '14px',
-          contents: [
-            {
-              type: 'button',
-              style: 'primary',
-              color: '#8C6D46',
-              height: 'sm',
-              action: {
-                type: 'uri',
-                label: 'รายงานเคส HD วันต่อไป',
-                uri: LIFF_URL
-              }
-            },
-            {
-              type: 'box',
-              layout: 'horizontal',
-              spacing: 'sm',
-              contents: [
-                ...(fileUrl ? [{
-                  type: 'button',
-                  style: 'secondary',
-                  color: '#E6DCCB',
-                  height: 'sm',
-                  action: {
-                    type: 'uri',
-                    label: 'ดูใบ HD Sheet',
-                    uri: fileUrl
-                  }
-                }] : []),
-                {
-                  type: 'button',
-                  style: 'secondary',
-                  color: '#E6DCCB',
-                  height: 'sm',
-                  action: {
-                    type: 'uri',
-                    label: 'ดูทะเบียนชีต',
-                    uri: SHEET_URL
-                  }
-                }
-              ]
-            }
-          ]
+          contents: footerButtons
         }
       };
 
@@ -975,20 +952,16 @@
       };
 
       Swal.fire({
-        title: 'กำลังบันทึกข้อมูล...',
+        title: 'กำลังบันทึกข้อมูลและอัปโหลดรูป...',
         allowOutsideClick: false,
         didOpen: () => Swal.showLoading()
       });
 
       try {
-        const response = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
-        const result = await response.json();
+        const result = await callGasApi('saveReport', payload);
 
-        if (result.status !== 'success') {
-          throw new Error(result.message || 'บันทึกข้อมูลไม่สำเร็จ');
+        if (!result.ok) {
+          throw new Error(result.error || 'บันทึกข้อมูลไม่สำเร็จ');
         }
 
         const messages = buildCreamFlexMessage(payload, result.fileUrl, result.directImageUrl);
