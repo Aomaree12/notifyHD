@@ -778,38 +778,81 @@
       document.getElementById('previewContainer').classList.add('d-none');
     }
 
+    function makeRowBox(label, value, valueColor = '#241E18', isBoldValue = true) {
+      return {
+        type: 'box',
+        layout: 'horizontal',
+        backgroundColor: '#FFFFFF',
+        cornerRadius: '10px',
+        paddingAll: '10px',
+        borderWidth: '1px',
+        borderColor: '#E6DCCB',
+        contents: [
+          {
+            type: 'text',
+            text: label,
+            size: 'xs',
+            weight: 'bold',
+            color: '#7A5C38',
+            flex: 3
+          },
+          {
+            type: 'text',
+            text: String(value || '-'),
+            size: 'xs',
+            weight: isBoldValue ? 'bold' : 'regular',
+            color: valueColor,
+            flex: 5,
+            wrap: true,
+            align: 'end'
+          }
+        ]
+      };
+    }
+
     function buildCreamFlexMessage(formData, fileUrl, directImageUrl) {
       const dateStr = `${formData.day}/${formData.month}/${formData.year}`;
 
-      // ส่วนหัวโปรไฟล์ผู้ลงข้อมูลก่อน "เรียนคุณหมอค่ะ"
-      const senderHeaderContents = [];
+      // รูปโปรไฟล์วงกลมชิดขอบ + ชื่อผู้ลงข้อมูลอยู่ชิดใกล้
+      const profileRowContents = [];
       if (reporterPictureUrl && /^https?:\/\//i.test(reporterPictureUrl)) {
-        senderHeaderContents.push({
-          type: 'image',
-          url: reporterPictureUrl,
-          size: 'xxs',
-          aspectMode: 'cover',
-          aspectRatio: '1:1'
+        profileRowContents.push({
+          type: 'box',
+          layout: 'vertical',
+          width: '44px',
+          height: '44px',
+          cornerRadius: '999px',
+          borderWidth: '2px',
+          borderColor: '#8C6D46',
+          contents: [
+            {
+              type: 'image',
+              url: reporterPictureUrl,
+              size: 'full',
+              aspectRatio: '1:1',
+              aspectMode: 'cover'
+            }
+          ]
         });
       }
-      senderHeaderContents.push({
+      profileRowContents.push({
         type: 'box',
         layout: 'vertical',
-        flex: 1,
-        margin: reporterPictureUrl ? 'md' : 'none',
+        margin: reporterPictureUrl ? 'sm' : 'none',
         justifyContent: 'center',
+        flex: 1,
         contents: [
           {
             type: 'text',
             text: reporterName,
             weight: 'bold',
             size: 'sm',
-            color: '#5C4326',
+            color: '#4A351E',
             wrap: true
           },
           {
             type: 'text',
-            text: `วันที่ ${dateStr} • หน่วยไตเทียม บำราศฯ`,
+            text: `ผู้ลงข้อมูล • ${dateStr}`,
             size: 'xxs',
             color: '#8C6D46',
             wrap: true
@@ -817,80 +860,35 @@
         ]
       });
 
+      const compColor = formData.intraComplication.toLowerCase() === 'no complication' ? '#2E7D32' : '#C62828';
+
+      // กล่องแยกเป็นแถวๆ ตามลำดับที่ถูกต้อง
       const bodyContents = [
         {
           type: 'text',
           text: `เรียนคุณหมอค่ะ รายงานเคสฟอกเลือด ${formData.patientName} ตึก ${formData.admittedDept}`,
           weight: 'bold',
           size: 'sm',
-          color: '#2C251E',
-          wrap: true
-        },
-        {
-          type: 'text',
-          text: `HN: ${formData.hn} | HD at: ${formData.setHdAt} | VA: ${formData.vascularAccess || '-'}`,
-          size: 'xs',
-          color: '#7A5C38',
-          wrap: true
-        },
-        {
-          type: 'text',
-          text: `Dx: ${formData.dx}`,
-          size: 'xs',
-          weight: 'bold',
-          color: '#4A3E31',
+          color: '#241E18',
           wrap: true,
           margin: 'xs'
         },
-        {
-          type: 'text',
-          text: formData.generalSymptoms,
-          size: 'xs',
-          color: '#2C251E',
-          wrap: true,
-          margin: 'xs'
-        },
-        {
-          type: 'box',
-          layout: 'vertical',
-          backgroundColor: '#FFFFFF',
-          cornerRadius: '10px',
-          paddingAll: '10px',
-          borderWidth: '1px',
-          borderColor: '#E6DCCB',
-          spacing: 'xs',
-          margin: 'sm',
-          contents: [
-            {
-              type: 'text',
-              text: `Time: ${formData.hdTime} hr. | Set UF: ${formData.setUf} ml | Net: ${formData.ufNet} ml`,
-              size: 'xs',
-              color: '#2C251E',
-              wrap: true
-            },
-            {
-              type: 'text',
-              text: `Intra HD: ${formData.intraComplication} | Post HD: ${formData.postComplication}`,
-              size: 'xs',
-              color: '#2C251E',
-              wrap: true
-            }
-          ]
-        }
+        makeRowBox('ชื่อ-นามสกุล', formData.patientName),
+        makeRowBox('HN', formData.hn),
+        makeRowBox('ตึก / HD at', `${formData.admittedDept} / ${formData.setHdAt}`),
+        makeRowBox('VA', formData.vascularAccess || '-'),
+        makeRowBox('Dx', formData.dx),
+        makeRowBox('อาการทั่วไป', formData.generalSymptoms, '#241E18', false),
+        makeRowBox('Time', `${formData.hdTime} hr.`),
+        makeRowBox('Set UF / Net', `${formData.setUf} / ${formData.ufNet} ml`),
+        makeRowBox('Intra HD', formData.intraComplication, compColor, true),
+        makeRowBox('Post HD', formData.postComplication)
       ];
 
       if (formData.note) {
-        bodyContents.push({
-          type: 'text',
-          text: `หมายเหตุ: ${formData.note}`,
-          size: 'xs',
-          color: '#5C4326',
-          wrap: true,
-          margin: 'sm'
-        });
+        bodyContents.push(makeRowBox('หมายเหตุ', formData.note, '#5C4326', false));
       }
 
-      // แทรกใบ HD Sheet แนวตั้งสมจริงแบบไม่ตัดขอบ (fit)
       if (directImageUrl) {
         bodyContents.push({
           type: 'box',
@@ -900,7 +898,7 @@
           paddingAll: '6px',
           borderWidth: '1px',
           borderColor: '#E6DCCB',
-          margin: 'md',
+          margin: 'sm',
           contents: [
             {
               type: 'image',
@@ -932,7 +930,6 @@
         });
       }
 
-      // ลิงก์ข้อความธรรมดาไม่โดดเด่น Next case สำหรับลงข้อมูลเคสต่อไป
       footerContents.push({
         type: 'text',
         text: 'Next case',
@@ -963,14 +960,15 @@
             header: {
               type: 'box',
               layout: 'horizontal',
-              paddingAll: '14px',
-              contents: senderHeaderContents
+              paddingAll: '12px',
+              alignItems: 'center',
+              contents: profileRowContents
             },
             body: {
               type: 'box',
               layout: 'vertical',
-              paddingAll: '16px',
-              spacing: 'xs',
+              paddingAll: '14px',
+              spacing: 'sm',
               contents: bodyContents
             },
             footer: {
@@ -1032,7 +1030,6 @@
         const messages = buildCreamFlexMessage(payload, result.fileUrl, result.directImageUrl);
         const ctxType = liff.getContext ? (liff.getContext()?.type || '') : '';
 
-        // ถ้าเปิดจากในกลุ่ม / ห้องแชท / แชทส่วนตัว ส่งเข้าแชทที่เปิดอยู่โดยตรง
         if (liff.isInClient() && ['group', 'room', 'utou'].includes(ctxType)) {
           await liff.sendMessages(messages);
           await Swal.fire({
@@ -1045,7 +1042,6 @@
           return;
         }
 
-        // ถ้าเปิดจากหน้าอื่น ให้เลือกกลุ่มส่งผ่าน ShareTargetPicker
         if (liff.isApiAvailable('shareTargetPicker')) {
           Swal.close();
           const shareRes = await liff.shareTargetPicker(messages);
