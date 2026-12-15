@@ -48,8 +48,8 @@
       margin-bottom: 20px;
     }
 
-    .app-header h3, .app-header h4 {
-      font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+    .app-header h3 {
+      font-size: clamp(1.35rem, 2.5vw, 1.75rem);
       font-weight: 700;
     }
 
@@ -64,7 +64,7 @@
 
     .section-title {
       font-weight: 700;
-      font-size: clamp(1.12rem, 2vw, 1.28rem);
+      font-size: clamp(1.15rem, 2vw, 1.3rem);
       color: var(--gold-dark);
       display: flex;
       align-items: center;
@@ -76,7 +76,7 @@
 
     .form-label {
       font-weight: 700;
-      font-size: 1.02rem;
+      font-size: 1.04rem;
       color: #3D3126;
       margin-bottom: 6px;
     }
@@ -86,7 +86,7 @@
       border: 1.5px solid var(--border-soft);
       background-color: #FFFDF9;
       padding: 12px 14px;
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       min-height: 48px;
     }
 
@@ -115,7 +115,7 @@
       padding: 12px 16px;
       border-bottom: 1px solid #F3EAD8;
       cursor: pointer;
-      font-size: 1rem;
+      font-size: 1.02rem;
     }
 
     .hn-item:last-child {
@@ -145,7 +145,7 @@
       border: 1.5px solid #D2C1A5;
       border-radius: 14px;
       padding: 8px 14px;
-      font-size: 1rem;
+      font-size: 1.02rem;
       font-weight: 700;
     }
 
@@ -156,29 +156,28 @@
     }
 
     .form-check-label {
-      font-size: 1.02rem;
+      font-size: 1.04rem;
       padding-left: 4px;
       cursor: pointer;
     }
 
-    .upload-box {
-      border: 2px dashed #B9A280;
-      border-radius: 20px;
+    .photo-action-btn {
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: 1.5px solid var(--gold-primary);
       background-color: #FAF6F0;
-      padding: 24px 16px;
-      text-align: center;
-      cursor: pointer;
+      color: var(--gold-dark);
     }
 
-    .upload-box .upload-text {
-      font-size: 1.12rem;
-      font-weight: 700;
+    .photo-action-btn:hover, .photo-action-btn:active {
+      background-color: #F3EAD8;
       color: var(--gold-dark);
-      margin-top: 8px;
     }
 
     #previewContainer img {
-      max-height: 320px;
+      max-height: 360px;
       border-radius: 16px;
       border: 1.5px solid var(--border-soft);
     }
@@ -190,8 +189,8 @@
       border-radius: 18px;
       padding: 16px 22px;
       font-weight: 700;
-      font-size: 1.15rem;
-      min-height: 56px;
+      font-size: 1.18rem;
+      min-height: 58px;
       box-shadow: 0 5px 16px rgba(122, 92, 56, 0.28);
     }
 
@@ -199,8 +198,18 @@
       background-color: rgba(255, 255, 255, 0.2);
       border-radius: 20px;
       padding: 5px 14px;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-user img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
     }
 
     @media (max-width: 576px) {
@@ -210,7 +219,7 @@
       }
       .btn-cream-chip {
         padding: 7px 11px;
-        font-size: 0.95rem;
+        font-size: 0.98rem;
       }
     }
   </style>
@@ -475,14 +484,24 @@
         </div>
       </div>
 
-      <!-- 3. แนบรูปใบ HD Sheet -->
+      <!-- 3. ถ่ายรูปหรือแนบรูปใบ HD Sheet -->
       <div class="card-custom">
-        <div class="section-title"><i class="bi bi-file-earmark-medical-fill"></i> แนบรูปใบ HD Sheet</div>
-        <div class="upload-box" onclick="document.getElementById('hdSheetFile').click()">
-          <i class="bi bi-camera-fill fs-1" style="color: var(--gold-primary);"></i>
-          <div class="upload-text">ถ่ายภาพ หรือเลือกรูปใบ HD Sheet</div>
-          <input type="file" id="hdSheetFile" accept="image/*" class="d-none" onchange="handleImageUpload(event)">
+        <div class="section-title"><i class="bi bi-file-earmark-medical-fill"></i> รูปใบ HD Sheet (แนวตั้ง)</div>
+        <div class="row g-2">
+          <div class="col-6">
+            <button type="button" class="btn photo-action-btn w-100" onclick="document.getElementById('cameraInput').click()">
+              <i class="bi bi-camera-fill me-1"></i> เปิดกล้องถ่ายรูป
+            </button>
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" class="d-none" onchange="handleImageUpload(event)">
+          </div>
+          <div class="col-6">
+            <button type="button" class="btn photo-action-btn w-100" onclick="document.getElementById('galleryInput').click()">
+              <i class="bi bi-images me-1"></i> เลือกรูปจากเครื่อง
+            </button>
+            <input type="file" id="galleryInput" accept="image/*" class="d-none" onchange="handleImageUpload(event)">
+          </div>
         </div>
+
         <div id="previewContainer" class="text-center mt-3 d-none">
           <img id="imagePreview" src="" alt="HD Sheet" class="img-fluid mb-3">
           <div>
@@ -509,7 +528,8 @@
 
     let compressedBase64 = '';
     let compressedMime = 'image/jpeg';
-    let reporterDisplayName = 'พยาบาลไตเทียม';
+    let reporterName = 'พยาบาลไตเทียม';
+    let reporterPictureUrl = '';
     let patientList = [];
 
     window.addEventListener('DOMContentLoaded', async () => {
@@ -534,8 +554,10 @@
         await liff.init({ liffId: LIFF_ID });
         if (liff.isLoggedIn()) {
           const profile = await liff.getProfile();
-          reporterDisplayName = profile.displayName;
-          document.getElementById('userProfileBadge').innerHTML = `<i class="bi bi-person-check-fill"></i> ${reporterDisplayName}`;
+          reporterName = profile.displayName || 'พยาบาลไตเทียม';
+          reporterPictureUrl = profile.pictureUrl || '';
+          const avatarHtml = reporterPictureUrl ? `<img src="${escapeHtml(reporterPictureUrl)}" alt="profile">` : `<i class="bi bi-person-check-fill"></i>`;
+          document.getElementById('userProfileBadge').innerHTML = `${avatarHtml} ${escapeHtml(reporterName)}`;
         } else {
           document.getElementById('userProfileBadge').innerHTML = `<i class="bi bi-globe"></i> เว็บเบราว์เซอร์`;
         }
@@ -546,29 +568,23 @@
 
     async function callGasApi(action, dataObj) {
       if (action === 'getPatients') {
-        const res = await fetch(`${GAS_URL}?action=getPatients`, {
-          method: 'GET',
-          redirect: 'follow'
-        });
-        const text = await res.text();
-        return parseGasResponse_(text);
+        const res = await fetch(`${GAS_URL}?action=getPatients`, { method: 'GET', redirect: 'follow' });
+        return parseGasResponse_(await res.text());
       }
-
       const res = await fetch(GAS_URL, {
         method: 'POST',
         redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: action, data: dataObj })
       });
-      const text = await res.text();
-      return parseGasResponse_(text);
+      return parseGasResponse_(await res.text());
     }
 
     function parseGasResponse_(text) {
       try {
         return JSON.parse(text);
       } catch (e) {
-        throw new Error('การเชื่อมต่อกับ Google Apps Script ขัดข้อง (ตรวจสอบการ Deploy เป็น New version และสิทธิ์ Anyone)');
+        throw new Error('การเชื่อมต่อกับ Google Apps Script ขัดข้อง');
       }
     }
 
@@ -586,7 +602,6 @@
     function filterPatientsByHn() {
       const query = document.getElementById('hn').value.trim().toLowerCase();
       const dropdown = document.getElementById('hnDropdown');
-
       if (!query) {
         dropdown.classList.add('d-none');
         return;
@@ -605,7 +620,7 @@
       dropdown.innerHTML = matches.map((p, idx) => `
         <div class="hn-item" onclick="selectPatientByIndex(${idx})">
           <div class="fw-bold" style="color: var(--gold-dark);">HN: ${escapeHtml(p.hn)} — ${escapeHtml(p.name || '-')}</div>
-          <div class="text-muted" style="font-size: 0.92rem;">Dx: ${escapeHtml(p.dx || '-')} | สิทธิ์: ${escapeHtml(p.insurance || '-')}</div>
+          <div class="text-muted" style="font-size: 0.94rem;">Dx: ${escapeHtml(p.dx || '-')} | สิทธิ์: ${escapeHtml(p.insurance || '-')}</div>
         </div>
       `).join('');
 
@@ -731,20 +746,23 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 1280;
+          const MAX_DIM = 1400;
           let width = img.width;
           let height = img.height;
 
-          if (width > MAX_WIDTH) {
-            height = Math.round((height * MAX_WIDTH) / width);
-            width = MAX_WIDTH;
+          if (width > height && width > MAX_DIM) {
+            height = Math.round((height * MAX_DIM) / width);
+            width = MAX_DIM;
+          } else if (height >= width && height > MAX_DIM) {
+            width = Math.round((width * MAX_DIM) / height);
+            height = MAX_DIM;
           }
 
           canvas.width = width;
           canvas.height = height;
           canvas.getContext('2d').drawImage(img, 0, 0, width, height);
 
-          compressedBase64 = canvas.toDataURL('image/jpeg', 0.82);
+          compressedBase64 = canvas.toDataURL('image/jpeg', 0.85);
           document.getElementById('imagePreview').src = compressedBase64;
           document.getElementById('previewContainer').classList.remove('d-none');
         };
@@ -755,226 +773,213 @@
 
     function clearImage() {
       compressedBase64 = '';
-      document.getElementById('hdSheetFile').value = '';
+      document.getElementById('cameraInput').value = '';
+      document.getElementById('galleryInput').value = '';
       document.getElementById('previewContainer').classList.add('d-none');
     }
 
     function buildCreamFlexMessage(formData, fileUrl, directImageUrl) {
       const dateStr = `${formData.day}/${formData.month}/${formData.year}`;
 
-      const footerButtons = [
+      // ส่วนหัวโปรไฟล์ผู้ลงข้อมูลก่อน "เรียนคุณหมอค่ะ"
+      const senderHeaderContents = [];
+      if (reporterPictureUrl && /^https?:\/\//i.test(reporterPictureUrl)) {
+        senderHeaderContents.push({
+          type: 'image',
+          url: reporterPictureUrl,
+          size: 'xxs',
+          aspectMode: 'cover',
+          aspectRatio: '1:1'
+        });
+      }
+      senderHeaderContents.push({
+        type: 'box',
+        layout: 'vertical',
+        flex: 1,
+        margin: reporterPictureUrl ? 'md' : 'none',
+        justifyContent: 'center',
+        contents: [
+          {
+            type: 'text',
+            text: reporterName,
+            weight: 'bold',
+            size: 'sm',
+            color: '#5C4326',
+            wrap: true
+          },
+          {
+            type: 'text',
+            text: `วันที่ ${dateStr} • หน่วยไตเทียม บำราศฯ`,
+            size: 'xxs',
+            color: '#8C6D46',
+            wrap: true
+          }
+        ]
+      });
+
+      const bodyContents = [
         {
+          type: 'text',
+          text: `เรียนคุณหมอค่ะ รายงานเคสฟอกเลือด ${formData.patientName} ตึก ${formData.admittedDept}`,
+          weight: 'bold',
+          size: 'sm',
+          color: '#2C251E',
+          wrap: true
+        },
+        {
+          type: 'text',
+          text: `HN: ${formData.hn} | HD at: ${formData.setHdAt} | VA: ${formData.vascularAccess || '-'}`,
+          size: 'xs',
+          color: '#7A5C38',
+          wrap: true
+        },
+        {
+          type: 'text',
+          text: `Dx: ${formData.dx}`,
+          size: 'xs',
+          weight: 'bold',
+          color: '#4A3E31',
+          wrap: true,
+          margin: 'xs'
+        },
+        {
+          type: 'text',
+          text: formData.generalSymptoms,
+          size: 'xs',
+          color: '#2C251E',
+          wrap: true,
+          margin: 'xs'
+        },
+        {
+          type: 'box',
+          layout: 'vertical',
+          backgroundColor: '#FFFFFF',
+          cornerRadius: '10px',
+          paddingAll: '10px',
+          borderWidth: '1px',
+          borderColor: '#E6DCCB',
+          spacing: 'xs',
+          margin: 'sm',
+          contents: [
+            {
+              type: 'text',
+              text: `Time: ${formData.hdTime} hr. | Set UF: ${formData.setUf} ml | Net: ${formData.ufNet} ml`,
+              size: 'xs',
+              color: '#2C251E',
+              wrap: true
+            },
+            {
+              type: 'text',
+              text: `Intra HD: ${formData.intraComplication} | Post HD: ${formData.postComplication}`,
+              size: 'xs',
+              color: '#2C251E',
+              wrap: true
+            }
+          ]
+        }
+      ];
+
+      if (formData.note) {
+        bodyContents.push({
+          type: 'text',
+          text: `หมายเหตุ: ${formData.note}`,
+          size: 'xs',
+          color: '#5C4326',
+          wrap: true,
+          margin: 'sm'
+        });
+      }
+
+      // แทรกใบ HD Sheet แนวตั้งสมจริงแบบไม่ตัดขอบ (fit)
+      if (directImageUrl) {
+        bodyContents.push({
+          type: 'box',
+          layout: 'vertical',
+          backgroundColor: '#FFFFFF',
+          cornerRadius: '12px',
+          paddingAll: '6px',
+          borderWidth: '1px',
+          borderColor: '#E6DCCB',
+          margin: 'md',
+          contents: [
+            {
+              type: 'image',
+              url: directImageUrl,
+              size: 'full',
+              aspectRatio: '3:4',
+              aspectMode: 'fit',
+              action: {
+                type: 'uri',
+                uri: fileUrl || directImageUrl
+              }
+            }
+          ]
+        });
+      }
+
+      const footerContents = [];
+      if (fileUrl) {
+        footerContents.push({
           type: 'button',
           style: 'primary',
           color: '#8C6D46',
           height: 'sm',
           action: {
             type: 'uri',
-            label: 'รายงานเคส HD วันต่อไป',
-            uri: LIFF_URL
-          }
-        }
-      ];
-
-      if (fileUrl) {
-        footerButtons.push({
-          type: 'button',
-          style: 'secondary',
-          color: '#E6DCCB',
-          height: 'sm',
-          action: {
-            type: 'uri',
-            label: 'เปิดดูใบ HD Sheet',
+            label: 'HD sheet',
             uri: fileUrl
           }
         });
       }
 
-      const flexBubble = {
-        type: 'bubble',
-        size: 'mega',
-        styles: {
-          header: { backgroundColor: '#F3EAD8' },
-          body: { backgroundColor: '#FAF6F0' },
-          footer: { backgroundColor: '#F3EAD8' }
-        },
-        header: {
-          type: 'box',
-          layout: 'vertical',
-          paddingAll: '16px',
-          contents: [
-            {
-              type: 'box',
-              layout: 'horizontal',
-              contents: [
-                {
-                  type: 'text',
-                  text: 'รายงานเคสฟอกเลือด (HD)',
-                  weight: 'bold',
-                  size: 'md',
-                  color: '#5C4326',
-                  flex: 1
-                },
-                {
-                  type: 'text',
-                  text: dateStr,
-                  size: 'xs',
-                  color: '#8C6D46',
-                  align: 'end',
-                  gravity: 'center'
-                }
-              ]
-            },
-            {
-              type: 'text',
-              text: 'หน่วยไตเทียม สถาบันบำราศนราดูร',
-              size: 'xs',
-              color: '#8C6D46',
-              margin: 'xs'
-            }
-          ]
-        },
-        body: {
-          type: 'box',
-          layout: 'vertical',
-          paddingAll: '16px',
-          spacing: 'sm',
-          contents: [
-            {
-              type: 'text',
-              text: 'เรียนคุณหมอค่ะ',
-              weight: 'bold',
-              size: 'sm',
-              color: '#5C4326'
-            },
-            {
-              type: 'box',
-              layout: 'vertical',
-              backgroundColor: '#FFFFFF',
-              cornerRadius: '12px',
-              paddingAll: '12px',
-              borderWidth: '1px',
-              borderColor: '#E6DCCB',
-              spacing: 'xs',
-              contents: [
-                {
-                  type: 'text',
-                  text: `${formData.patientName} (HN: ${formData.hn})`,
-                  weight: 'bold',
-                  size: 'md',
-                  color: '#2C251E',
-                  wrap: true
-                },
-                {
-                  type: 'text',
-                  text: `ตึก: ${formData.admittedDept} | HD at: ${formData.setHdAt} | VA: ${formData.vascularAccess || '-'}`,
-                  size: 'xs',
-                  color: '#7A5C38',
-                  wrap: true
-                },
-                { type: 'separator', margin: 'sm', color: '#E6DCCB' },
-                {
-                  type: 'text',
-                  text: `Dx: ${formData.dx}`,
-                  size: 'sm',
-                  weight: 'bold',
-                  color: '#4A3E31',
-                  wrap: true,
-                  margin: 'sm'
-                },
-                {
-                  type: 'text',
-                  text: formData.generalSymptoms,
-                  size: 'xs',
-                  color: '#2C251E',
-                  wrap: true,
-                  margin: 'xs'
-                }
-              ]
-            },
-            {
-              type: 'box',
-              layout: 'vertical',
-              backgroundColor: '#FFFFFF',
-              cornerRadius: '12px',
-              paddingAll: '12px',
-              borderWidth: '1px',
-              borderColor: '#E6DCCB',
-              spacing: 'xs',
-              margin: 'sm',
-              contents: [
-                {
-                  type: 'box',
-                  layout: 'horizontal',
-                  contents: [
-                    { type: 'text', text: 'Time:', size: 'xs', color: '#8C6D46', flex: 2 },
-                    { type: 'text', text: `${formData.hdTime} hr.`, size: 'xs', weight: 'bold', color: '#2C251E', flex: 4 }
-                  ]
-                },
-                {
-                  type: 'box',
-                  layout: 'horizontal',
-                  contents: [
-                    { type: 'text', text: 'Set UF / Net:', size: 'xs', color: '#8C6D46', flex: 2 },
-                    { type: 'text', text: `${formData.setUf} / ${formData.ufNet} ml`, size: 'xs', weight: 'bold', color: '#2C251E', flex: 4 }
-                  ]
-                },
-                {
-                  type: 'box',
-                  layout: 'horizontal',
-                  contents: [
-                    { type: 'text', text: 'Intra HD:', size: 'xs', color: '#8C6D46', flex: 2 },
-                    {
-                      type: 'text',
-                      text: formData.intraComplication,
-                      size: 'xs',
-                      weight: 'bold',
-                      color: formData.intraComplication.toLowerCase() === 'no complication' ? '#2E7D32' : '#C62828',
-                      flex: 4,
-                      wrap: true
-                    }
-                  ]
-                },
-                {
-                  type: 'box',
-                  layout: 'horizontal',
-                  contents: [
-                    { type: 'text', text: 'Post HD:', size: 'xs', color: '#8C6D46', flex: 2 },
-                    { type: 'text', text: formData.postComplication, size: 'xs', weight: 'bold', color: '#2C251E', flex: 4, wrap: true }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        footer: {
-          type: 'box',
-          layout: 'vertical',
-          spacing: 'sm',
-          paddingAll: '14px',
-          contents: footerButtons
+      // ลิงก์ข้อความธรรมดาไม่โดดเด่น Next case สำหรับลงข้อมูลเคสต่อไป
+      footerContents.push({
+        type: 'text',
+        text: 'Next case',
+        size: 'xs',
+        color: '#7A5C38',
+        align: 'center',
+        margin: 'md',
+        decoration: 'underline',
+        action: {
+          type: 'uri',
+          label: 'Next case',
+          uri: LIFF_URL
         }
-      };
-
-      if (directImageUrl) {
-        flexBubble.hero = {
-          type: 'image',
-          url: directImageUrl,
-          size: 'full',
-          aspectRatio: '4:3',
-          aspectMode: 'cover',
-          action: {
-            type: 'uri',
-            uri: fileUrl || directImageUrl
-          }
-        };
-      }
+      });
 
       return [
         {
           type: 'flex',
-          altText: `รายงานเคส HD: ${formData.patientName} (HN: ${formData.hn})`,
-          contents: flexBubble
+          altText: `รายงานเคสฟอกเลือด ${formData.patientName} ตึก ${formData.admittedDept}`,
+          contents: {
+            type: 'bubble',
+            size: 'mega',
+            styles: {
+              header: { backgroundColor: '#F3EAD8' },
+              body: { backgroundColor: '#FAF6F0' },
+              footer: { backgroundColor: '#F3EAD8' }
+            },
+            header: {
+              type: 'box',
+              layout: 'horizontal',
+              paddingAll: '14px',
+              contents: senderHeaderContents
+            },
+            body: {
+              type: 'box',
+              layout: 'vertical',
+              paddingAll: '16px',
+              spacing: 'xs',
+              contents: bodyContents
+            },
+            footer: {
+              type: 'box',
+              layout: 'vertical',
+              paddingAll: '14px',
+              contents: footerContents
+            }
+          }
         }
       ];
     }
@@ -1007,34 +1012,49 @@
         postHdInotrope: document.getElementById('postHdInotrope').value,
         riskRegister: document.getElementById('riskRegister').value,
         note: document.getElementById('note').value.trim(),
-        reporterName: reporterDisplayName,
+        reporterName: reporterName,
         imageBase64: compressedBase64,
         imageMimeType: compressedMime
       };
 
       Swal.fire({
-        title: 'กำลังบันทึกข้อมูลและอัปโหลดรูป...',
+        title: 'กำลังบันทึกข้อมูล...',
         allowOutsideClick: false,
         didOpen: () => Swal.showLoading()
       });
 
       try {
         const result = await callGasApi('saveReport', payload);
-
         if (!result.ok) {
           throw new Error(result.error || 'บันทึกข้อมูลไม่สำเร็จ');
         }
 
         const messages = buildCreamFlexMessage(payload, result.fileUrl, result.directImageUrl);
+        const ctxType = liff.getContext ? (liff.getContext()?.type || '') : '';
 
+        // ถ้าเปิดจากในกลุ่ม / ห้องแชท / แชทส่วนตัว ส่งเข้าแชทที่เปิดอยู่โดยตรง
+        if (liff.isInClient() && ['group', 'room', 'utou'].includes(ctxType)) {
+          await liff.sendMessages(messages);
+          await Swal.fire({
+            icon: 'success',
+            title: 'บันทึกข้อมูลเรียบร้อย',
+            showConfirmButton: false,
+            timer: 1100
+          });
+          liff.closeWindow();
+          return;
+        }
+
+        // ถ้าเปิดจากหน้าอื่น ให้เลือกกลุ่มส่งผ่าน ShareTargetPicker
         if (liff.isApiAvailable('shareTargetPicker')) {
           Swal.close();
           const shareRes = await liff.shareTargetPicker(messages);
           if (shareRes) {
             await Swal.fire({
               icon: 'success',
-              title: 'บันทึกและส่งสำเร็จ',
-              confirmButtonColor: '#8C6D46'
+              title: 'บันทึกข้อมูลเรียบร้อย',
+              showConfirmButton: false,
+              timer: 1100
             });
             if (liff.isInClient()) {
               liff.closeWindow();
@@ -1042,17 +1062,11 @@
               document.getElementById('hdReportForm').reset();
               clearImage();
             }
-          } else {
-            Swal.fire({
-              icon: 'info',
-              title: 'บันทึกข้อมูลลงชีตแล้ว',
-              confirmButtonColor: '#8C6D46'
-            });
           }
         } else {
-          Swal.fire({
+          await Swal.fire({
             icon: 'success',
-            title: 'บันทึกข้อมูลลงชีตสำเร็จ',
+            title: 'บันทึกข้อมูลเรียบร้อย',
             confirmButtonColor: '#8C6D46'
           });
         }
