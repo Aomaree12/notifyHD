@@ -68,6 +68,7 @@
       color: var(--gold-dark);
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
       margin-bottom: 16px;
       padding-bottom: 10px;
@@ -212,6 +213,16 @@
       object-fit: cover;
     }
 
+    .btn-refresh-mini {
+      border-radius: 12px;
+      font-size: 0.88rem;
+      padding: 4px 10px;
+      border: 1px solid var(--border-soft);
+      background: #FAF6F0;
+      color: var(--gold-dark);
+      font-weight: 600;
+    }
+
     @media (max-width: 576px) {
       .card-custom {
         padding: 16px;
@@ -230,7 +241,7 @@
     <div class="app-container text-center">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
         <span class="badge-user"><i class="bi bi-hospital"></i> หน่วยไตเทียม บำราศฯ</span>
-        <span class="badge-user" id="userProfileBadge"><i class="bi bi-person-circle"></i> กำลังเชื่อมต่อ</span>
+        <span class="badge-user" id="userProfileBadge"><i class="bi bi-person-circle"></i> พร้อมใช้งาน</span>
       </div>
       <h3 class="mb-0">รายงานเคส & บันทึกทะเบียน HD</h3>
     </div>
@@ -241,7 +252,12 @@
 
       <!-- 1. ข้อมูลผู้ป่วย -->
       <div class="card-custom">
-        <div class="section-title"><i class="bi bi-person-vcard-fill"></i> ข้อมูลผู้ป่วยและวันที่</div>
+        <div class="section-title">
+          <span><i class="bi bi-person-vcard-fill"></i> ข้อมูลผู้ป่วยและวันที่</span>
+          <button type="button" class="btn btn-refresh-mini" onclick="loadPatientsFromSheet(true)">
+            <i class="bi bi-arrow-clockwise"></i> อัปเดตรายชื่อ
+          </button>
+        </div>
         <div class="row g-3">
           <div class="col-4">
             <label class="form-label">วันที่</label>
@@ -358,7 +374,7 @@
 
       <!-- 2. อาการและการฟอกเลือด -->
       <div class="card-custom">
-        <div class="section-title"><i class="bi bi-heart-pulse-fill"></i> อาการและการฟอกเลือด</div>
+        <div class="section-title"><span><i class="bi bi-heart-pulse-fill"></i> อาการและการฟอกเลือด</span></div>
         <div class="row g-3">
           <div class="col-12">
             <label class="form-label">อาการทั่วไป</label>
@@ -486,7 +502,7 @@
 
       <!-- 3. ถ่ายรูปหรือแนบรูปใบ HD Sheet -->
       <div class="card-custom">
-        <div class="section-title"><i class="bi bi-file-earmark-medical-fill"></i> รูปใบ HD Sheet (แนวตั้ง)</div>
+        <div class="section-title"><span><i class="bi bi-file-earmark-medical-fill"></i> รูปใบ HD Sheet (แนวตั้ง)</span></div>
         <div class="row g-2">
           <div class="col-6">
             <button type="button" class="btn photo-action-btn w-100" onclick="document.getElementById('cameraInput').click()">
@@ -526,13 +542,25 @@
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbx5f6YVYpEVMbkiDJ34dKSa0pToDkv5e6bDiUVqocIep3LXXxx1ivp0-DZMY4bN7mT3kw/exec';
     const LIFF_URL = 'https://liff.line.me/2007478637-BvOSN4J3';
 
+    const CACHE_PATIENTS_KEY = 'hd_notify_patients_cache_v1';
+    const CACHE_PROFILE_KEY = 'hd_notify_profile_cache_v1';
+
     let compressedBase64 = '';
     let compressedMime = 'image/jpeg';
     let reporterName = 'พยาบาลไตเทียม';
     let reporterPictureUrl = '';
     let patientList = [];
 
-    window.addEventListener('DOMContentLoaded', async () => {
+    function renderUserBadge(name, pic) {
+      const badge = document.getElementById('userProfileBadge');
+      if (pic && /^https?:\/\//i.test(pic)) {
+        badge.innerHTML = `<img src="${escapeHtml(pic)}" alt="profile"> ${escapeHtml(name)}`;
+      } else {
+        badge.innerHTML = `<i class="bi bi-person-check-fill"></i> ${escapeHtml(name)}`;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
       const today = new Date();
       document.getElementById('day').value = today.getDate();
       document.getElementById('month').value = today.getMonth() + 1;
@@ -548,23 +576,50 @@
         }
       });
 
-      loadPatientsFromSheet();
+      // 1. โหลดข้อมูลโปรไฟล์และรายชื่อจาก localStorage ทันที เพื่อให้เปิดหน้าเว็บไวที่สุด
+      try {
+        const cachedProf = JSON.parse(localStorage.getItem(CACHE_PROFILE_KEY) || 'null');
+        if (cachedProf && cachedProf.displayName) {
+          reporterName = cachedProf.displayName;
+          reporterPictureUrl = cachedProf.pictureUrl || '';
+          renderUserBadge(reporterName, reporterPictureUrl);
+        }
+      } catch (e) { }
 
+      try {
+        const cachedPatients = JSON.parse(localStorage.getItem(CACHE_PATIENTS_KEY) || '[]');
+        if (Array.isArray(cachedPatients) && cachedPatients.length) {
+          patientList = cachedPatients;
+        }
+      } catch (e) { }
+
+      // 2. อัปเดตรายชื่อผู้ป่วยเบื้องหลังแบบไม่บล็อก UI
+      loadPatientsFromSheet(false);
+
+      // 3. เริ่ม LIFF และอัปเดตโปรไฟล์แบบไม่บล็อก UI
+      initLiffFast();
+    });
+
+    async function initLiffFast() {
       try {
         await liff.init({ liffId: LIFF_ID });
         if (liff.isLoggedIn()) {
-          const profile = await liff.getProfile();
-          reporterName = profile.displayName || 'พยาบาลไตเทียม';
-          reporterPictureUrl = profile.pictureUrl || '';
-          const avatarHtml = reporterPictureUrl ? `<img src="${escapeHtml(reporterPictureUrl)}" alt="profile">` : `<i class="bi bi-person-check-fill"></i>`;
-          document.getElementById('userProfileBadge').innerHTML = `${avatarHtml} ${escapeHtml(reporterName)}`;
-        } else {
-          document.getElementById('userProfileBadge').innerHTML = `<i class="bi bi-globe"></i> เว็บเบราว์เซอร์`;
+          liff.getProfile().then(profile => {
+            reporterName = profile.displayName || reporterName;
+            reporterPictureUrl = profile.pictureUrl || reporterPictureUrl;
+            renderUserBadge(reporterName, reporterPictureUrl);
+            try {
+              localStorage.setItem(CACHE_PROFILE_KEY, JSON.stringify({
+                displayName: reporterName,
+                pictureUrl: reporterPictureUrl
+              }));
+            } catch (e) { }
+          }).catch(() => { });
         }
       } catch (err) {
-        document.getElementById('userProfileBadge').innerHTML = `<i class="bi bi-check-circle"></i> พร้อมใช้งาน`;
+        console.warn('LIFF init warning:', err);
       }
-    });
+    }
 
     async function callGasApi(action, dataObj) {
       if (action === 'getPatients') {
@@ -588,11 +643,24 @@
       }
     }
 
-    async function loadPatientsFromSheet() {
+    async function loadPatientsFromSheet(showToast) {
       try {
         const res = await callGasApi('getPatients', {});
         if (res.ok && Array.isArray(res.patients)) {
           patientList = res.patients;
+          try {
+            localStorage.setItem(CACHE_PATIENTS_KEY, JSON.stringify(patientList));
+          } catch (e) { }
+          if (showToast) {
+            Swal.fire({
+              toast: true,
+              position: 'top',
+              icon: 'success',
+              title: `อัปเดตรายชื่อ ${patientList.length} รายการแล้ว`,
+              showConfirmButton: false,
+              timer: 1300
+            });
+          }
         }
       } catch (err) {
         console.error('Load patients error:', err);
@@ -620,7 +688,7 @@
       dropdown.innerHTML = matches.map((p, idx) => `
         <div class="hn-item" onclick="selectPatientByIndex(${idx})">
           <div class="fw-bold" style="color: var(--gold-dark);">HN: ${escapeHtml(p.hn)} — ${escapeHtml(p.name || '-')}</div>
-          <div class="text-muted" style="font-size: 0.94rem;">Dx: ${escapeHtml(p.dx || '-')} | สิทธิ์: ${escapeHtml(p.insurance || '-')}</div>
+          <div class="text-muted" style="font-size: 0.94rem;">Dx: ${escapeHtml(p.dx || '-')} | ตึก: ${escapeHtml(p.admittedDept || '-')}</div>
         </div>
       `).join('');
 
@@ -628,13 +696,16 @@
       dropdown.classList.remove('d-none');
     }
 
+    // เลือก HN แล้วเติมข้อมูลเดิม + อาการแถวล่าสุด แต่เปิดให้แก้ไขได้ทุกช่อง
     window.selectPatientByIndex = function(idx) {
       const p = (window._currentMatches || [])[idx];
       if (!p) return;
 
       document.getElementById('hn').value = p.hn || '';
-      if (p.name) document.getElementById('patientName').value = p.name;
-      if (p.dx) document.getElementById('dx').value = p.dx;
+      document.getElementById('patientName').value = p.name || '';
+      document.getElementById('dx').value = p.dx || '';
+      document.getElementById('admittedDept').value = p.admittedDept || '';
+      document.getElementById('generalSymptoms').value = p.lastSymptoms || '';
 
       if (p.insurance) {
         const insSel = document.getElementById('insurance');
@@ -778,51 +849,20 @@
       document.getElementById('previewContainer').classList.add('d-none');
     }
 
-    function makeRowBox(label, value, valueColor = '#241E18', isBoldValue = true) {
-      return {
-        type: 'box',
-        layout: 'horizontal',
-        backgroundColor: '#FFFFFF',
-        cornerRadius: '10px',
-        paddingAll: '10px',
-        borderWidth: '1px',
-        borderColor: '#E6DCCB',
-        contents: [
-          {
-            type: 'text',
-            text: label,
-            size: 'xs',
-            weight: 'bold',
-            color: '#7A5C38',
-            flex: 3
-          },
-          {
-            type: 'text',
-            text: String(value || '-'),
-            size: 'xs',
-            weight: isBoldValue ? 'bold' : 'regular',
-            color: valueColor,
-            flex: 5,
-            wrap: true,
-            align: 'end'
-          }
-        ]
-      };
-    }
-
+    // การ์ด Flex โทนสีครีมแบบกล่องกระชับตามภาพตัวอย่าง + โปรไฟล์วงกลมชิดขอบ + หมายเหตุ
     function buildCreamFlexMessage(formData, fileUrl, directImageUrl) {
       const dateStr = `${formData.day}/${formData.month}/${formData.year}`;
+      const compColor = formData.intraComplication.toLowerCase() === 'no complication' ? '#2E7D32' : '#C62828';
 
-      // รูปโปรไฟล์วงกลมชิดขอบ + ชื่อผู้ลงข้อมูลอยู่ชิดใกล้
-      const profileRowContents = [];
+      const profileHeaderContents = [];
       if (reporterPictureUrl && /^https?:\/\//i.test(reporterPictureUrl)) {
-        profileRowContents.push({
+        profileHeaderContents.push({
           type: 'box',
           layout: 'vertical',
-          width: '44px',
-          height: '44px',
+          width: '40px',
+          height: '40px',
           cornerRadius: '999px',
-          borderWidth: '2px',
+          borderWidth: '1.5px',
           borderColor: '#8C6D46',
           contents: [
             {
@@ -835,12 +875,12 @@
           ]
         });
       }
-      profileRowContents.push({
+      profileHeaderContents.push({
         type: 'box',
         layout: 'vertical',
+        flex: 1,
         margin: reporterPictureUrl ? 'sm' : 'none',
         justifyContent: 'center',
-        flex: 1,
         contents: [
           {
             type: 'text',
@@ -860,9 +900,93 @@
         ]
       });
 
-      const compColor = formData.intraComplication.toLowerCase() === 'no complication' ? '#2E7D32' : '#C62828';
+      const topBoxContents = [
+        {
+          type: 'text',
+          text: `${formData.patientName} (HN: ${formData.hn})`,
+          weight: 'bold',
+          size: 'md',
+          color: '#241E18',
+          wrap: true
+        },
+        {
+          type: 'text',
+          text: `ตึก: ${formData.admittedDept} | HD at: ${formData.setHdAt} | VA: ${formData.vascularAccess || '-'}`,
+          size: 'xs',
+          color: '#7A5C38',
+          wrap: true,
+          margin: 'xs'
+        },
+        {
+          type: 'separator',
+          margin: 'md',
+          color: '#E6DCCB'
+        },
+        {
+          type: 'text',
+          text: `Dx: ${formData.dx}`,
+          weight: 'bold',
+          size: 'sm',
+          color: '#241E18',
+          wrap: true,
+          margin: 'md'
+        },
+        {
+          type: 'text',
+          text: formData.generalSymptoms,
+          size: 'sm',
+          color: '#241E18',
+          wrap: true,
+          margin: 'xs'
+        }
+      ];
 
-      // กล่องแยกเป็นแถวๆ ตามลำดับที่ถูกต้อง
+      if (formData.note) {
+        topBoxContents.push({
+          type: 'text',
+          text: `หมายเหตุ: ${formData.note}`,
+          size: 'xs',
+          color: '#5C4326',
+          wrap: true,
+          margin: 'sm'
+        });
+      }
+
+      const statRows = [
+        {
+          type: 'box',
+          layout: 'horizontal',
+          contents: [
+            { type: 'text', text: 'Time:', size: 'sm', color: '#8C6D46', flex: 3 },
+            { type: 'text', text: `${formData.hdTime} hr.`, size: 'sm', weight: 'bold', color: '#241E18', flex: 4 }
+          ]
+        },
+        {
+          type: 'box',
+          layout: 'horizontal',
+          contents: [
+            { type: 'text', text: 'Set UF / Net:', size: 'sm', color: '#8C6D46', flex: 3 },
+            { type: 'text', text: `${formData.setUf} / ${formData.ufNet} ml`, size: 'sm', weight: 'bold', color: '#241E18', flex: 4 }
+          ]
+        },
+        {
+          type: 'box',
+          layout: 'horizontal',
+          contents: [
+            { type: 'text', text: 'Intra HD:', size: 'sm', color: '#8C6D46', flex: 3 },
+            { type: 'text', text: formData.intraComplication, size: 'sm', weight: 'bold', color: compColor, flex: 4, wrap: true }
+          ]
+        },
+        {
+          type: 'box',
+          layout: 'horizontal',
+          contents: [
+            { type: 'text', text: 'Post HD:', size: 'sm', color: '#8C6D46', flex: 3 },
+            { type: 'text', text: formData.postComplication, size: 'sm', weight: 'bold', color: '#241E18', flex: 4, wrap: true }
+          ]
+        }
+      ];
+
       const bodyContents = [
         {
           type: 'text',
@@ -870,35 +994,40 @@
           weight: 'bold',
           size: 'sm',
           color: '#241E18',
-          wrap: true,
-          margin: 'xs'
+          wrap: true
         },
-        makeRowBox('ชื่อ-นามสกุล', formData.patientName),
-        makeRowBox('HN', formData.hn),
-        makeRowBox('ตึก / HD at', `${formData.admittedDept} / ${formData.setHdAt}`),
-        makeRowBox('VA', formData.vascularAccess || '-'),
-        makeRowBox('Dx', formData.dx),
-        makeRowBox('อาการทั่วไป', formData.generalSymptoms, '#241E18', false),
-        makeRowBox('Time', `${formData.hdTime} hr.`),
-        makeRowBox('Set UF / Net', `${formData.setUf} / ${formData.ufNet} ml`),
-        makeRowBox('Intra HD', formData.intraComplication, compColor, true),
-        makeRowBox('Post HD', formData.postComplication)
+        {
+          type: 'box',
+          layout: 'vertical',
+          backgroundColor: '#FFFFFF',
+          cornerRadius: '14px',
+          paddingAll: '14px',
+          borderWidth: '1px',
+          borderColor: '#E6DCCB',
+          contents: topBoxContents
+        },
+        {
+          type: 'box',
+          layout: 'vertical',
+          backgroundColor: '#FFFFFF',
+          cornerRadius: '14px',
+          paddingAll: '14px',
+          borderWidth: '1px',
+          borderColor: '#E6DCCB',
+          spacing: 'sm',
+          contents: statRows
+        }
       ];
-
-      if (formData.note) {
-        bodyContents.push(makeRowBox('หมายเหตุ', formData.note, '#5C4326', false));
-      }
 
       if (directImageUrl) {
         bodyContents.push({
           type: 'box',
           layout: 'vertical',
           backgroundColor: '#FFFFFF',
-          cornerRadius: '12px',
+          cornerRadius: '14px',
           paddingAll: '6px',
           borderWidth: '1px',
           borderColor: '#E6DCCB',
-          margin: 'sm',
           contents: [
             {
               type: 'image',
@@ -962,13 +1091,13 @@
               layout: 'horizontal',
               paddingAll: '12px',
               alignItems: 'center',
-              contents: profileRowContents
+              contents: profileHeaderContents
             },
             body: {
               type: 'box',
               layout: 'vertical',
               paddingAll: '14px',
-              spacing: 'sm',
+              spacing: 'md',
               contents: bodyContents
             },
             footer: {
