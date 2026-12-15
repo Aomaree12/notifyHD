@@ -81,6 +81,36 @@
       background-color: #FFFFFF;
     }
 
+    .hn-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 1050;
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--gold-primary);
+      border-radius: 16px;
+      margin-top: 4px;
+      max-height: 230px;
+      overflow-y: auto;
+      box-shadow: 0 10px 24px rgba(92, 67, 38, 0.16);
+    }
+
+    .hn-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid #F3EAD8;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .hn-item:last-child {
+      border-bottom: none;
+    }
+
+    .hn-item:hover {
+      background-color: #F3EAD8;
+    }
+
     .pick-box {
       background-color: #FAF6F0;
       border: 1.5px solid var(--border-soft);
@@ -158,7 +188,7 @@
   </div>
 
   <div class="container" style="max-width: 680px;">
-    <form id="hdReportForm">
+    <form id="hdReportForm" autocomplete="off">
 
       <!-- 1. ข้อมูลผู้ป่วย -->
       <div class="card-custom">
@@ -177,10 +207,13 @@
             <input type="number" class="form-control" id="year" required>
           </div>
 
-          <div class="col-5">
-            <label class="form-label">HN</label>
-            <input type="text" class="form-control" id="hn" required>
+          <!-- ช่อง HN พิมพ์บางส่วนเพื่อดึงรายชื่อ -->
+          <div class="col-5 position-relative">
+            <label class="form-label">HN (พิมพ์เพื่อค้นหา)</label>
+            <input type="text" class="form-control" id="hn" oninput="filterPatientsByHn()" onfocus="filterPatientsByHn()" required>
+            <div id="hnDropdown" class="hn-dropdown d-none"></div>
           </div>
+
           <div class="col-7">
             <label class="form-label">ชื่อ - นามสกุล</label>
             <input type="text" class="form-control" id="patientName" required>
@@ -270,7 +303,7 @@
                 <input type="checkbox" class="btn-check va-type" id="va_femoral" value="Femoral">
                 <label class="btn btn-cream-chip" for="va_femoral">Femoral</label>
               </div>
-              <input type="text" class="form-control form-control-sm" id="vascularAccess" oninput="syncVaText()">
+              <input type="text" class="form-control form-control-sm" id="vascularAccess">
             </div>
           </div>
         </div>
@@ -310,9 +343,9 @@
             <input type="number" class="form-control" id="ufNet" required>
           </div>
 
-          <!-- ภาวะแทรกซ้อนแบบ Checkbox เลือกได้หลายตัว -->
+          <!-- ภาวะแทรกซ้อนแบบ Checkbox เลือกได้หลายตัว + ตัวเลือก "อื่นๆ" พิมพ์เอง -->
           <div class="col-12">
-            <label class="form-label">ภาวะแทรกซ้อนขณะฟอก (เลือกได้หลายข้อ)</label>
+            <label class="form-label">ภาวะแทรกซ้อนขณะฟอก</label>
             <div class="pick-box">
               <div class="row g-2">
                 <div class="col-6">
@@ -363,8 +396,20 @@
                     <label class="form-check-label" for="comp_bleed">Bleeding</label>
                   </div>
                 </div>
+                <div class="col-12">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="comp_other_check" onchange="toggleOtherCompInput()">
+                    <label class="form-check-label fw-bold" style="color: var(--gold-dark);" for="comp_other_check">อื่นๆ (พิมพ์เพิ่มเอง)</label>
+                  </div>
+                </div>
               </div>
-              <input type="text" class="form-control form-control-sm mt-2" id="intraComplication" value="No complication" onchange="syncCompChecksFromText()">
+
+              <!-- ช่องพิมพ์ภาวะแทรกซ้อนเพิ่มเติมเมื่อเลือก "อื่นๆ" -->
+              <div id="otherCompBox" class="mt-2 d-none">
+                <input type="text" class="form-control form-control-sm" id="compOtherCustomText" oninput="updateCompText()">
+              </div>
+
+              <input type="text" class="form-control form-control-sm mt-2 bg-white" id="intraComplication" value="No complication" readonly>
             </div>
           </div>
 
@@ -433,6 +478,7 @@
     let compressedBase64 = '';
     let compressedMime = 'image/jpeg';
     let reporterDisplayName = 'พยาบาลไตเทียม';
+    let patientList = [];
 
     window.addEventListener('DOMContentLoaded', async () => {
       const today = new Date();
@@ -440,10 +486,19 @@
       document.getElementById('month').value = today.getMonth() + 1;
       document.getElementById('year').value = today.getFullYear();
 
-      // ผูกเหตุการณ์ปุ่มติ๊ก Vascular Access
       document.querySelectorAll('.va-side, .va-type').forEach(el => {
         el.addEventListener('change', buildVaFromChecks);
       });
+
+      // ปิด dropdown HN เมื่อคลิกด้านนอก
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#hn') && !e.target.closest('#hnDropdown')) {
+          document.getElementById('hnDropdown').classList.add('d-none');
+        }
+      });
+
+      // ดึงรายชื่อ HN ล่วงหน้าเพื่อให้ค้นหาได้ไว
+      loadPatientsFromSheet();
 
       try {
         await liff.init({ liffId: LIFF_ID });
@@ -459,14 +514,109 @@
       }
     });
 
+    async function loadPatientsFromSheet() {
+      try {
+        const res = await fetch(`${GAS_URL}?action=getPatients`);
+        const data = await res.json();
+        if (data.status === 'success' && Array.isArray(data.patients)) {
+          patientList = data.patients;
+        }
+      } catch (err) {
+        console.error('Load patients error:', err);
+      }
+    }
+
+    function filterPatientsByHn() {
+      const query = document.getElementById('hn').value.trim().toLowerCase();
+      const dropdown = document.getElementById('hnDropdown');
+
+      if (!query) {
+        dropdown.classList.add('d-none');
+        return;
+      }
+
+      const matches = patientList.filter(p =>
+        String(p.hn || '').toLowerCase().includes(query) ||
+        String(p.name || '').toLowerCase().includes(query)
+      ).slice(0, 12);
+
+      if (matches.length === 0) {
+        dropdown.classList.add('d-none');
+        return;
+      }
+
+      dropdown.innerHTML = matches.map((p, idx) => `
+        <div class="hn-item" onclick="selectPatientByIndex(${idx})">
+          <div class="fw-bold" style="color: var(--gold-dark);">HN: ${escapeHtml(p.hn)} — ${escapeHtml(p.name || '-')}</div>
+          <div class="small text-muted">Dx: ${escapeHtml(p.dx || '-')} | สิทธิ์: ${escapeHtml(p.insurance || '-')}</div>
+        </div>
+      `).join('');
+
+      // เก็บรายการที่กรองไว้ชั่วคราวเพื่อเลือกง่าย
+      window._currentMatches = matches;
+      dropdown.classList.remove('d-none');
+    }
+
+    window.selectPatientByIndex = function(idx) {
+      const p = (window._currentMatches || [])[idx];
+      if (!p) return;
+
+      document.getElementById('hn').value = p.hn || '';
+      if (p.name) document.getElementById('patientName').value = p.name;
+      if (p.dx) document.getElementById('dx').value = p.dx;
+
+      if (p.insurance) {
+        const insSel = document.getElementById('insurance');
+        for (let opt of insSel.options) {
+          if (opt.value.toLowerCase() === p.insurance.toLowerCase()) {
+            insSel.value = opt.value;
+            break;
+          }
+        }
+      }
+
+      if (p.caseType) {
+        const typeSel = document.getElementById('caseType');
+        for (let opt of typeSel.options) {
+          if (opt.value.toLowerCase() === p.caseType.toLowerCase()) {
+            typeSel.value = opt.value;
+            break;
+          }
+        }
+      }
+
+      if (p.b24) {
+        const b24Val = p.b24.toLowerCase() === 'yes' ? 'Yes' : 'No';
+        document.getElementById('b24').value = b24Val;
+      }
+
+      if (p.vascularAccess) {
+        document.getElementById('vascularAccess').value = p.vascularAccess;
+        applyVaChecksFromString(p.vascularAccess);
+      }
+
+      document.getElementById('hnDropdown').classList.add('d-none');
+    };
+
+    function applyVaChecksFromString(vaStr) {
+      const lower = vaStr.toLowerCase();
+      document.querySelectorAll('.va-side, .va-type').forEach(chk => {
+        chk.checked = lower.includes(chk.value.toLowerCase());
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function buildVaFromChecks() {
       const sides = Array.from(document.querySelectorAll('.va-side:checked')).map(c => c.value);
       const types = Array.from(document.querySelectorAll('.va-type:checked')).map(c => c.value);
       document.getElementById('vascularAccess').value = [...sides, ...types].join(' ');
-    }
-
-    function syncVaText() {
-      // คงข้อความที่ผู้ใช้พิมพ์เพิ่มเติมเองไว้ในช่อง vascularAccess
     }
 
     function toggleNoComp(noCompEl) {
@@ -474,34 +624,50 @@
         document.querySelectorAll('.comp-check').forEach(c => {
           if (c !== noCompEl) c.checked = false;
         });
+        document.getElementById('comp_other_check').checked = false;
+        document.getElementById('otherCompBox').classList.add('d-none');
+        document.getElementById('compOtherCustomText').value = '';
         document.getElementById('intraComplication').value = 'No complication';
       } else {
         updateCompText();
       }
     }
 
+    function toggleOtherCompInput() {
+      const isChecked = document.getElementById('comp_other_check').checked;
+      const box = document.getElementById('otherCompBox');
+      if (isChecked) {
+        document.getElementById('comp_none').checked = false;
+        box.classList.remove('d-none');
+        document.getElementById('compOtherCustomText').focus();
+      } else {
+        box.classList.add('d-none');
+        document.getElementById('compOtherCustomText').value = '';
+      }
+      updateCompText();
+    }
+
     function updateCompText() {
       const noCompEl = document.getElementById('comp_none');
+      const otherChecked = document.getElementById('comp_other_check').checked;
+      const otherText = document.getElementById('compOtherCustomText').value.trim();
+
       const selected = Array.from(document.querySelectorAll('.comp-check:checked'))
         .map(c => c.value)
         .filter(v => v !== 'No complication');
 
+      if (otherChecked && otherText) {
+        selected.push(otherText);
+      }
+
       if (selected.length > 0) {
         noCompEl.checked = false;
         document.getElementById('intraComplication').value = selected.join(', ');
-      } else {
+      } else if (!otherChecked) {
         noCompEl.checked = true;
         document.getElementById('intraComplication').value = 'No complication';
-      }
-    }
-
-    function syncCompChecksFromText() {
-      const val = document.getElementById('intraComplication').value.trim().toLowerCase();
-      if (!val || val === 'no complication') {
-        document.getElementById('comp_none').checked = true;
-        document.querySelectorAll('.comp-check').forEach(c => {
-          if (c.id !== 'comp_none') c.checked = false;
-        });
+      } else {
+        document.getElementById('intraComplication').value = '';
       }
     }
 
