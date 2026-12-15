@@ -560,6 +560,24 @@
       }
     }
 
+    // ปิด HN 2 ตัวท้ายเป็น XX เช่น 123456 -> 1234XX
+    function maskHnForFlex(hn) {
+      const s = String(hn || '').trim();
+      if (!s) return '-';
+      if (s.length <= 2) return 'XX';
+      return s.slice(0, -2) + 'XX';
+    }
+
+    // เอาเฉพาะชื่อ (ไม่เอานามสกุล) แล้วปิด 2 ตัวท้ายของชื่อเป็น XX เช่น ประภาพร -> ประภาพXX
+    function maskFirstNameForFlex(fullName) {
+      let s = String(fullName || '').trim();
+      if (!s) return '-';
+      s = s.replace(/^(นางสาว|นาง|นาย|ด\.ญ\.|ด\.ช\.|คุณ|พ\.ต\.อ\.|พ\.ต\.ท\.|พ\.ต\.ต\.|ร\.ต\.อ\.|ร\.ต\.ท\.|ร\.ต\.ต\.|จ\.ส\.อ\.|พ\.อ\.อ\.)\s*/g, '').trim();
+      const firstName = s.split(/\s+/)[0] || s;
+      if (firstName.length <= 2) return 'XX';
+      return firstName.slice(0, -2) + 'XX';
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const today = new Date();
       document.getElementById('day').value = today.getDate();
@@ -576,7 +594,6 @@
         }
       });
 
-      // 1. โหลดข้อมูลโปรไฟล์และรายชื่อจาก localStorage ทันที เพื่อให้เปิดหน้าเว็บไวที่สุด
       try {
         const cachedProf = JSON.parse(localStorage.getItem(CACHE_PROFILE_KEY) || 'null');
         if (cachedProf && cachedProf.displayName) {
@@ -593,10 +610,7 @@
         }
       } catch (e) { }
 
-      // 2. อัปเดตรายชื่อผู้ป่วยเบื้องหลังแบบไม่บล็อก UI
       loadPatientsFromSheet(false);
-
-      // 3. เริ่ม LIFF และอัปเดตโปรไฟล์แบบไม่บล็อก UI
       initLiffFast();
     });
 
@@ -696,7 +710,6 @@
       dropdown.classList.remove('d-none');
     }
 
-    // เลือก HN แล้วเติมข้อมูลเดิม + อาการแถวล่าสุด แต่เปิดให้แก้ไขได้ทุกช่อง
     window.selectPatientByIndex = function(idx) {
       const p = (window._currentMatches || [])[idx];
       if (!p) return;
@@ -849,10 +862,11 @@
       document.getElementById('previewContainer').classList.add('d-none');
     }
 
-    // การ์ด Flex โทนสีครีมแบบกล่องกระชับตามภาพตัวอย่าง + โปรไฟล์วงกลมชิดขอบ + หมายเหตุ
     function buildCreamFlexMessage(formData, fileUrl, directImageUrl) {
       const dateStr = `${formData.day}/${formData.month}/${formData.year}`;
       const compColor = formData.intraComplication.toLowerCase() === 'no complication' ? '#2E7D32' : '#C62828';
+      const maskedName = maskFirstNameForFlex(formData.patientName);
+      const maskedHn = maskHnForFlex(formData.hn);
 
       const profileHeaderContents = [];
       if (reporterPictureUrl && /^https?:\/\//i.test(reporterPictureUrl)) {
@@ -903,7 +917,7 @@
       const topBoxContents = [
         {
           type: 'text',
-          text: `${formData.patientName} (HN: ${formData.hn})`,
+          text: `${maskedName} (HN: ${maskedHn})`,
           weight: 'bold',
           size: 'md',
           color: '#241E18',
@@ -990,7 +1004,7 @@
       const bodyContents = [
         {
           type: 'text',
-          text: `เรียนคุณหมอค่ะ รายงานเคสฟอกเลือด ${formData.patientName} ตึก ${formData.admittedDept}`,
+          text: 'เรียนคุณหมอค่ะ รายงานเคสฟอกเลือด',
           weight: 'bold',
           size: 'sm',
           color: '#241E18',
@@ -1077,7 +1091,7 @@
       return [
         {
           type: 'flex',
-          altText: `รายงานเคสฟอกเลือด ${formData.patientName} ตึก ${formData.admittedDept}`,
+          altText: `รายงานเคสฟอกเลือด ${maskedName} (HN: ${maskedHn})`,
           contents: {
             type: 'bubble',
             size: 'mega',
