@@ -541,6 +541,8 @@
     const LIFF_ID = '2007478637-BvOSN4J3';
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbx5f6YVYpEVMbkiDJ34dKSa0pToDkv5e6bDiUVqocIep3LXXxx1ivp0-DZMY4bN7mT3kw/exec';
     const LIFF_URL = 'https://liff.line.me/2007478637-BvOSN4J3';
+    const DASH_URL = 'https://aomaree12.github.io/notifyHD/dashboard.html';
+    const SCHEDULE_URL = 'https://aomaree12.github.io/notifyHD/schedule.html';
 
     const CACHE_PATIENTS_KEY = 'hd_notify_patients_cache_v1';
     const CACHE_PROFILE_KEY = 'hd_notify_profile_cache_v1';
@@ -1073,20 +1075,21 @@
         });
       }
 
-      footerContents.push({
+      // ลิงก์ข้อความธรรมดา (ขีดเส้นใต้ ตัวเล็ก) ต่อท้ายปุ่ม HD sheet โดย Next case อยู่ท้ายสุด
+      const linkText = (text, uri, margin) => ({
         type: 'text',
-        text: 'Next case',
+        text: text,
         size: 'xs',
         color: '#7A5C38',
         align: 'center',
-        margin: 'md',
+        margin: margin,
         decoration: 'underline',
-        action: {
-          type: 'uri',
-          label: 'Next case',
-          uri: LIFF_URL
-        }
+        action: { type: 'uri', label: text.slice(0, 20), uri: uri }
       });
+
+      footerContents.push(linkText('รายงานสถิติผู้ป่วย HD', DASH_URL, 'md'));
+      footerContents.push(linkText('ตารางผู้ป่วย HD', SCHEDULE_URL, 'sm'));
+      footerContents.push(linkText('Next case', LIFF_URL, 'sm'));
 
       return [
         {
