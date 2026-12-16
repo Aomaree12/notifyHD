@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a4452">
+<title>Dashboard สถิติผู้รับบริการ HD</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
+<style>
+:root{--ink:#10303a;--teal:#0f5f6e;--mist:#eef3f2;--line:#d3dedc;--paper:#fbfcfb;--muted:#5d7379}
+*{box-sizing:border-box}
+body{margin:0;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;background:var(--mist);color:var(--ink);line-height:1.5}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.hidden{display:none!important}
+header{background:linear-gradient(135deg,#0a4452,#0f7385);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 18px;display:flex;gap:10px;align-items:center}
+header div{flex:1;min-width:0}header h1{margin:0;font-size:1.25rem;line-height:1.3}header small{opacity:.8}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:600;background:var(--teal);color:#fff;min-height:44px}
+.btn.w{background:#fff;color:var(--teal)}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 14px 40px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:18px 0 10px}.panel h2{margin:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fg{display:grid;gap:10px;grid-template-columns:1fr}@media(min-width:720px){.fg{grid-template-columns:1.4fr 1fr 1fr}}
+.fg small{display:block;font-weight:600;margin-bottom:3px}
+select,.mb{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:46px;font-weight:600}
+.mb{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px}
+.ms{position:relative}
+.pop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--paper);border:1.5px solid var(--teal);border-radius:12px;box-shadow:0 12px 28px rgba(16,48,58,.2);max-height:320px;overflow:auto;padding:6px}
+.pop label,.ck{display:flex;align-items:center;gap:12px;padding:10px;min-height:44px;cursor:pointer;border-radius:8px}
+.pop label:hover{background:var(--mist)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal);margin:0}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:800px){.cards{grid-template-columns:repeat(4,1fr)}.c5{grid-template-columns:repeat(5,1fr)}}
+.sc{text-align:left;background:#fff;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px;transition:transform .15s,box-shadow .15s}
+.sc:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(16,48,58,.12)}
+.sc small{color:var(--muted);font-weight:600}.sc b{font-size:1.6rem;line-height:1.2}.sc span{font-size:.78rem;color:var(--muted)}
+.ch{height:340px;touch-action:pan-y}@media(min-width:800px){.ch{height:440px}}
+#st{text-align:center;color:var(--muted);padding:8px}
+dialog{border:0;border-radius:20px;padding:0;width:min(720px,100%);max-height:92vh;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(10,40,48,.55)}
+@media(max-width:640px){dialog{margin:auto 0 0;max-width:100%;border-radius:20px 20px 0 0}}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:1}
+.dh h3{margin:0;font-size:1.05rem}.x{width:40px;height:40px;border:0;border-radius:10px;background:var(--mist)}
+.db{padding:14px 16px}.df{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--paper)}
+.df .btn{width:100%}
+.li{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.li small{color:var(--teal);font-weight:600}.li div{color:var(--muted);font-size:.88rem}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kv div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.kv small{display:block;color:var(--muted);font-size:.74rem}.kv span{font-weight:600;overflow-wrap:anywhere}
+.kv input{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:8px;min-height:40px}
+#printArea{display:none}
+@media print{
+@page{size:A4 landscape;margin:12mm}
+body{background:#fff}body>*:not(#printArea){display:none!important}#printArea{display:block}
+#printArea h1{font-size:17pt;margin:0}#printArea h3{font-size:12pt;margin:12px 0 6px}.sub{font-size:10.5pt;margin:2px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:9.5pt;break-inside:avoid}
+th,td{border:1px solid #333;padding:3px 5px;text-align:center}td:first-child{text-align:left;white-space:nowrap}
+thead th{background:#dfe9e9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+tfoot td{font-weight:700;background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.bx{border:1px solid #333;border-radius:6px;padding:5px 8px}
+.bx small{display:block;font-size:9pt}.bx b{font-size:14pt}
+#printArea img{width:100%;break-inside:avoid;margin-top:8px}.foot{font-size:9pt;margin-top:8px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Dashboard สถิติผู้รับบริการ HD</h1><small>หน่วยไตเทียม สถาบันบำราศนราดูร</small></div>
+  <button class="btn w" onclick="pd.showModal()"><i class="fas fa-print"></i> PDF</button>
+</header>
+
+<main class="wrap">
+  <div class="panel"><div class="fg">
+    <div><small>เดือน</small><div class="ms" id="ms">
+      <button type="button" class="mb" id="mb" aria-haspopup="true" aria-expanded="false"><span id="mt"></span><i class="fas fa-chevron-down"></i></button>
+      <div class="pop hidden" id="pop"></div></div></div>
+    <div><small>รูปแบบปี</small><select id="sys"><option value="ce">ปี ค.ศ.</option><option value="be">ปี พ.ศ.</option><option value="fy">ปีงบประมาณ</option></select></div>
+    <div><small>ปี</small><select id="yr"></select></div>
+  </div></div>
+  <div id="st"></div>
+
+  <h2>สถิติผู้รับบริการ <small style="font-weight:400;color:var(--muted)">(Visit / ราย) กดการ์ดเพื่อดูรายชื่อ</small></h2>
+  <div class="cards" id="cS"></div>
+  <h2>Complication Intra-HD</h2>
+  <div class="cards c5" id="cC"></div>
+
+  <h2>กราฟสถิติ <button class="btn" id="rot" style="float:right;padding:6px 12px;min-height:36px" onclick="toggleRot()"><i class="fas fa-rotate"></i> หมุนอัตโนมัติ</button></h2>
+  <div class="panel"><div class="row"><h2>สถิติการให้บริการ (Visits)</h2></div><div class="ch" id="chBar"></div></div>
+  <div class="panel"><div class="row"><h2>Complication Intra-HD</h2></div><div class="ch" id="chLine"></div></div>
+</main>
+
+<div id="printArea"></div>
+
+<dialog id="ld"><div class="dh"><h3 id="lt"></h3><button class="x" onclick="ld.close()" aria-label="ปิด"><i class="fas fa-times"></i></button></div><div class="db" id="lb"></div></dialog>
+<dialog id="dd"><div class="dh"><h3 id="dt"></h3><button class="x" onclick="dd.close()" aria-label="ปิด"><i class="fas fa-times"></i></button></div><div class="db"><div class="kv" id="dk"></div></div><div class="df"><button class="btn" id="eb"><i class="fas fa-edit"></i> แก้ไข (ต้องใส่รหัส)</button></div></dialog>
+<dialog id="fd"><form id="ff"><div class="dh"><h3>แก้ไขข้อมูล</h3><button type="button" class="x" onclick="fd.close()" aria-label="ปิด"><i class="fas fa-times"></i></button></div><div class="db"><div class="kv" id="fk"></div></div><div class="df"><button class="btn">บันทึก</button></div></form></dialog>
+<dialog id="pd"><div class="dh"><h3>รายงาน PDF</h3><button class="x" onclick="pd.close()" aria-label="ปิด"><i class="fas fa-times"></i></button></div>
+  <div class="db"><p style="margin:0 0 6px;color:var(--muted)">รายงานตามตัวกรองที่เลือก แจกแจงรายเดือน (ไม่มีรายชื่อผู้ป่วย) เลือกส่วนที่ต้องการ</p>
+  <label class="ck"><input type="checkbox" id="p1" checked> การ์ดสรุป (Visit / ราย)</label>
+  <label class="ck"><input type="checkbox" id="p2" checked> ตารางรายเดือน การให้บริการ</label>
+  <label class="ck"><input type="checkbox" id="p3" checked> ตารางรายเดือน Complication</label>
+  <label class="ck"><input type="checkbox" id="p4" checked> กราฟแท่ง สถิติการให้บริการ (Visits)</label>
+  <label class="ck"><input type="checkbox" id="p5" checked> กราฟเส้น Complication Intra-HD</label></div>
+  <div class="df"><button class="btn" onclick="doPrint()"><i class="fas fa-print"></i> สร้างรายงาน / พิมพ์</button></div></dialog>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbzAmljMhpZDxptS6FGOXMvTCE8eN7zHE6EiTrEjM7GzQzILrM2AveyeraAsT8p7irQ/exec';
+const $=id=>document.getElementById(id),num=v=>parseInt(v,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const MF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const COL=['#0f8b9d','#f2a33a','#b4234a','#6a4fb3','#2e8b57','#8a9aa0','#c2410c','#2563eb'];
+let data=[],rMode='ce',editPin=null,chBar,chLine,rot=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rM=new Set([1,2,3,4,5,6,7,8,9,10,11,12]);
+const GL=(()=>{try{return !!document.createElement('canvas').getContext('webgl')}catch(e){return false}})();
+
+async function api(action,extra={}){
+  const r=await fetch(API,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...extra})});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j;
+}
+
+/* ===== กลุ่มสถิติ ===== */
+const hd=p=>String(p['Set HD at']??'').trim();
+const ICU=p=>hd(p).toUpperCase()==='ICU';
+const H42=p=>{const v=hd(p);return /^0?4\s*[\/\-.]\s*0?2$/.test(v)||/^4[\s\-]*(feb|ก\.?พ)/i.test(v)};
+const OUT=p=>hd(p)&&!ICU(p)&&!H42(p);          // HD นอกแผนก = ฟอกนอกหน่วย ไม่ใช่ 4/2 และไม่ใช่ ICU
+const AKI=p=>['AKI','Acute'].includes(p['ประเภท']),CKD=p=>p['ประเภท']==='Chronic';
+const cx=re=>p=>re.test(String(p['Complication']||''));
+const SV=[['ผู้ป่วยทั้งหมด',()=>1],['AKI',AKI],['CKD',CKD],['HD นอกแผนก',OUT],['ICU',ICU],['EID',p=>p.EID==='Yes'],['4/2',H42],['B24',p=>p.B24==='Yes']];
+const CP=[['Hypotension',cx(/hypotens|ความดันต่ำ/i)],['Muscle cramp',cx(/cramp|ตะคริว/i)],['Chill',cx(/chill|rigor|หนาว/i)],
+  ['Cardiac arrhythmia',cx(/arr?h?yth|dysrhythm|ผิดจังหวะ/i)],['Sudden death',cx(/sudden|death|เสียชีวิต|cardiac\s*arrest/i)]];
+const calc=(R,t)=>{const m=R.filter(t);return[m.length,new Set(m.map(p=>p.pid).filter(Boolean)).size]};
+
+/* ===== ตัวกรอง ===== */
+const ord=()=>rMode==='fy'?[10,11,12,1,2,3,4,5,6,7,8,9]:[1,2,3,4,5,6,7,8,9,10,11,12];
+const mtxt=()=>{const a=ord().filter(m=>rM.has(m));return a.length===12?'ทุกเดือน':!a.length?'ยังไม่ได้เลือกเดือน':a.length<=3?a.map(m=>MS[m-1]).join(', '):'เลือก '+a.length+' เดือน'};
+const dy=md=>{const n=new Date(),y=n.getFullYear();return md==='ce'?y:(md==='fy'&&n.getMonth()>=9?y+1:y)+543};
+function mpop(){
+  $('pop').innerHTML='<label><input type="checkbox" id="ma"><b>เลือกทั้งหมด</b></label>'+ord().map(m=>`<label><input type="checkbox" value="${m}">${MF[m-1]}</label>`).join('');msync();
+}
+function msync(){
+  document.querySelectorAll('#pop input[value]').forEach(c=>c.checked=rM.has(+c.value));
+  const a=$('ma');a.checked=rM.size===12;a.indeterminate=rM.size>0&&rM.size<12;$('mt').textContent=mtxt();
+}
+function yopts(keep){
+  const s=new Set([dy(rMode)]);
+  data.forEach(p=>{const y=num(p['ปี']),m=num(p['เดือน']);if(y)s.add(rMode==='ce'?y:(rMode==='fy'&&m>=10?y+1:y)+543)});
+  if(keep)s.add(keep);
+  $('yr').innerHTML='<option value="all">ทุกปี</option>'+[...s].sort((a,b)=>b-a).map(v=>`<option>${v}</option>`).join('');
+  $('yr').value=keep||dy(rMode);
+}
+const per=()=>{const v=$('yr').value;return v==='all'?'ทุกปี':rMode==='ce'?'ปี ค.ศ. '+v:rMode==='be'?'ปี พ.ศ. '+v:`ปีงบประมาณ ${v} (ต.ค. ${v-1} - ก.ย. ${v})`};
+function rows(){
+  const v=$('yr').value,b=num(v)-(rMode==='ce'?0:543);
+  return data.filter(p=>{const y=num(p['ปี']),m=num(p['เดือน']);return rM.has(m)&&(v==='all'||(rMode==='fy'&&m>=10?y+1:y)===b)});
+}
+function periods(R){
+  const v=$('yr').value;let a;
+  if(v==='all'){const mp=new Map();R.forEach(p=>mp.set(num(p['ปี'])*100+num(p['เดือน']),[num(p['ปี']),num(p['เดือน'])]));a=[...mp.values()]}
+  else{const b=num(v)-(rMode==='ce'?0:543);a=[...rM].map(m=>[rMode==='fy'&&m>=10?b-1:b,m])}
+  return a.sort((x,y)=>x[0]*100+x[1]-y[0]*100-y[1]).map(([y,m])=>({y,m,l:MS[m-1]+' '+(rMode==='ce'?y:y+543)}));
+}
+
+/* ===== การ์ด ===== */
+const cardH=(l,v,i,k,pc)=>`<button class="sc" style="--c:${COL[i%8]}" onclick="openList('${k}',${i})"><small>${l}</small><b>${v[0]} / ${v[1]}</b><span>Visit / ราย${pc!=null?' &nbsp;|&nbsp; '+pc+'%':''}</span></button>`;
+function render(){
+  const R=rows(),tot=R.length||1;
+  $('cS').innerHTML=SV.map((c,i)=>cardH(c[0],calc(R,c[1]),i,'s')).join('');
+  $('cC').innerHTML=CP.map((c,i)=>{const v=calc(R,c[1]);return cardH(c[0],v,i,'c',(v[0]/tot*100).toFixed(2))}).join('');
+  charts(R);
+}
+
+/* ===== รายชื่อ / รายละเอียด / แก้ไข ===== */
+function openList(k,i){const t=(k==='s'?SV:CP)[i],L=rows().filter(t[1]);showList(t[0],L)}
+function showList(title,L){
+  L=[...L].sort((a,b)=>(num(b['ปี'])*10000+num(b['เดือน'])*100+num(b['วัน']))-(num(a['ปี'])*10000+num(a['เดือน'])*100+num(a['วัน'])));
+  $('lt').textContent=`${title} (${L.length} visit)`;
+  $('lb').innerHTML=L.length?L.map(p=>`<button class="li" onclick="openDet(${num(p.row)})"><small>${esc(p['วัน'])}/${esc(p['เดือน'])}/${esc(p['ปี'])}</small>
+    <b> ${esc(p['ชื่อ นามสกุล']||'-')}</b> &nbsp; HN ${esc(p['HN']||'-')}<div>Dx: ${esc(p['Dx']||'-')} | ${esc(p['แผนก Admited']||'-')} | HD at ${esc(hd(p)||'-')}</div></button>`).join(''):'<p style="text-align:center;color:var(--muted)">ไม่มีรายการ</p>';
+  ld.showModal();
+}
+function openDet(row){
+  const p=data.find(r=>num(r.row)===row);if(!p)return;
+  $('dt').textContent=`${p['ชื่อ นามสกุล']||'-'} (HN ${p['HN']||'-'})`;
+  $('dk').innerHTML=Object.keys(p).filter(k=>!['row','pid','HD sheet'].includes(k)).map(k=>`<div><small>${esc(k)}</small><span>${esc(p[k]||'-')}</span></div>`).join('');
+  $('eb').onclick=()=>{dd.close();edit(row)};dd.showModal();
+}
+async function edit(row){
+  if(!editPin){
+    const r=await Swal.fire({title:'ใส่รหัสเพื่อแก้ไข',input:'password',inputAttributes:{inputmode:'numeric',autocomplete:'off'},showCancelButton:true,confirmButtonText:'ตกลง',cancelButtonText:'ยกเลิก',confirmButtonColor:'#0f5f6e'});
+    if(!r.isConfirmed)return;editPin=r.value;
+  }
+  try{
+    const rec=(await api('get',{row,pin:editPin})).data;
+    $('fk').innerHTML=`<input type="hidden" name="row" value="${esc(rec.row)}">`+Object.keys(rec).filter(k=>!['row','pid'].includes(k))
+      .map(k=>`<div><small>${esc(k)}</small><input name="${esc(k)}" value="${esc(rec[k])}"></div>`).join('');
+    fd.showModal();
+  }catch(e){editPin=null;Swal.fire({icon:'error',title:e.message==='unauthorized'?'รหัสไม่ถูกต้อง':'เกิดข้อผิดพลาด',text:e.message==='unauthorized'?'':e.message,confirmButtonColor:'#0f5f6e'})}
+}
+$('ff').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{await api('save',{data:Object.fromEntries(new FormData(e.target)),pin:editPin});fd.close();await load();Swal.fire({icon:'success',title:'บันทึกแล้ว',timer:1200,showConfirmButton:false})}
+  catch(err){fd.close();if(err.message==='unauthorized')editPin=null;Swal.fire({icon:'error',title:'บันทึกไม่สำเร็จ',text:err.message,confirmButtonColor:'#0f5f6e'})}
+});
+
+/* ===== กราฟ ===== */
+const tx={color:'#10303a',fontFamily:'IBM Plex Sans Thai,sans-serif'};
+function series(R,P){
+  const by=P.map(q=>R.filter(p=>num(p['ปี'])===q.y&&num(p['เดือน'])===q.m));
+  const G=[['4/2',H42],['ICU',ICU],['HD นอกแผนก',OUT]].map((g,i)=>({n:g[0],c:COL[i],v:by.map(r=>r.filter(g[1]).length)}));
+  const o=by.map((r,i)=>r.length-G.reduce((s,g)=>s+g.v[i],0));if(o.some(x=>x>0))G.push({n:'ไม่ระบุ',c:COL[5],v:o});
+  return{L:P.map(q=>q.l),G,by,C:CP.map((c,i)=>({n:c[0],c:COL[i],v:by.map(r=>r.filter(c[1]).length)}))};
+}
+function o3(kind,S){
+  const bar=kind==='bar',A=bar?S.G:S.C,ser=[];
+  A.forEach(a=>{const d=S.L.map((l,i)=>[l,a.n,a.v[i]]);
+    if(bar)ser.push({type:'bar3D',name:a.n,data:d,shading:'lambert',bevelSize:.3,bevelSmoothness:3,itemStyle:{color:a.c},label:{show:false},emphasis:{label:{show:true,formatter:p=>p.value[2],textStyle:{fontSize:14}}}});
+    else{ser.push({type:'line3D',name:a.n,data:d,lineStyle:{width:5,color:a.c}});ser.push({type:'scatter3D',name:a.n,data:d,symbolSize:9,itemStyle:{color:a.c}})}});
+  return{backgroundColor:'transparent',legend:{bottom:0,data:A.map(a=>a.n),textStyle:tx},tooltip:{formatter:p=>`${p.seriesName}<br>${p.value[0]}: <b>${p.value[2]}</b>`},
+    xAxis3D:{type:'category',data:S.L,axisLabel:{textStyle:tx}},yAxis3D:{type:'category',data:A.map(a=>a.n),axisLabel:{textStyle:tx}},
+    zAxis3D:{type:'value',name:'Visit',min:0,axisLabel:{textStyle:tx}},
+    grid3D:{boxWidth:S.L.length*14+60,boxDepth:60+A.length*14,viewControl:{autoRotate:rot,autoRotateSpeed:8,alpha:24,beta:30,distance:230},light:{main:{intensity:1.2,shadow:true},ambient:{intensity:.35}}},
+    animationDuration:1200,series:ser};
+}
+function o2(kind,S){
+  const bar=kind==='bar',A=bar?S.G:S.C;
+  return{animation:false,textStyle:tx,legend:{top:0},grid:{left:44,right:16,top:40,bottom:40},tooltip:{trigger:'axis'},xAxis:{type:'category',data:S.L},yAxis:{type:'value',minInterval:1},
+    series:A.map(a=>bar?{type:'bar',stack:'t',name:a.n,data:a.v,itemStyle:{color:a.c}}:{type:'line',smooth:true,name:a.n,data:a.v,itemStyle:{color:a.c},symbolSize:8})};
+}
+function draw(id,kind,S){
+  const el=$(id);let c=echarts.getInstanceByDom(el);if(c)c.dispose();c=echarts.init(el);
+  try{if(!GL)throw 0;c.setOption(o3(kind,S))}catch(e){c.dispose();c=echarts.init(el);c.setOption({...o2(kind,S),animation:true})}
+  return c;
+}
+function charts(R){const S=series(R,periods(R));chBar=draw('chBar','bar',S);chLine=draw('chLine','line',S)}
+function toggleRot(){rot=!rot;if(GL)[chBar,chLine].forEach(c=>c&&c.setOption({grid3D:{viewControl:{autoRotate:rot}}}))}
+addEventListener('resize',()=>[chBar,chLine].forEach(c=>c&&c.resize()));
+
+/* ===== พิมพ์ PDF ===== */
+async function doPrint(){
+  if(!rM.size){Swal.fire({icon:'info',title:'ยังไม่ได้เลือกเดือน'});return}
+  const R=rows(),P=periods(R),S=series(R,P),ck=id=>$(id).checked;pd.close();
+  const bx=(l,v)=>`<div class="bx"><small>${l}</small><b>${v[0]} / ${v[1]}</b></div>`;
+  const tb=cs=>`<table><thead><tr><th rowspan="2">เดือน</th>${cs.map(c=>`<th colspan="2">${c[0]}</th>`).join('')}</tr><tr>${cs.map(()=>'<th>visit</th><th>ราย</th>').join('')}</tr></thead><tbody>`+
+    P.map((q,i)=>`<tr><td>${q.l}</td>${cs.map(c=>calc(S.by[i],c[1]).map(x=>`<td>${x}</td>`).join('')).join('')}</tr>`).join('')+
+    `</tbody><tfoot><tr><td>รวม</td>${cs.map(c=>calc(R,c[1]).map(x=>`<td>${x}</td>`).join('')).join('')}</tr></tfoot></table>`;
+  const img=k=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:-9999px;top:0;width:1100px;height:420px';document.body.appendChild(d);
+    const c=echarts.init(d,null,{renderer:'canvas'});c.setOption(o2(k,S));const u=c.getDataURL({pixelRatio:2,backgroundColor:'#fff'});c.dispose();d.remove();return `<img src="${u}" alt="">`};
+  let h=`<h1>รายงานสถิติผู้รับบริการฟอกเลือด</h1><p class="sub">หน่วยไตเทียม สถาบันบำราศนราดูร | ${per()} | เดือน: ${mtxt()}<br>พิมพ์เมื่อ ${new Date().toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})}</p>`;
+  if(ck('p1'))h+=`<h3>สถิติผู้รับบริการ (Visit / ราย)</h3><div class="bg">${SV.map(c=>bx(c[0],calc(R,c[1]))).join('')}</div><h3>Complication Intra-HD</h3><div class="bg">${CP.map(c=>bx(c[0],calc(R,c[1]))).join('')}</div>`;
+  if(ck('p2'))h+=`<h3>แจกแจงรายเดือน: การให้บริการ</h3>${tb(SV)}`;
+  if(ck('p3'))h+=`<h3>แจกแจงรายเดือน: Complication Intra-HD</h3>${tb(CP)}`;
+  if(ck('p4'))h+=`<h3>สถิติการให้บริการ (Visits)</h3>${img('bar')}`;
+  if(ck('p5'))h+=`<h3>Complication Intra-HD</h3>${img('line')}`;
+  h+=`<p class="foot">visit = จำนวนครั้งที่ฟอกเลือด, ราย = จำนวนผู้ป่วยไม่ซ้ำ (นับ HN) แถวรวมนับ HN ไม่ซ้ำตลอดช่วงที่เลือก จึงอาจไม่เท่าผลรวมรายเดือน</p>`;
+  $('printArea').innerHTML=h;
+  await Promise.all([...$('printArea').querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+  const old=document.title;document.title=('รายงานสถิติ HD '+per()).replace(/\s+/g,'_');
+  addEventListener('afterprint',()=>{document.title=old},{once:true});print();
+}
+
+/* ===== เริ่มทำงาน ===== */
+async function load(){
+  $('st').textContent='กำลังโหลดข้อมูล...';
+  try{data=(await api('listMasked')).data||[];yopts(+$('yr').value||0);$('st').textContent='';render()}
+  catch(e){$('st').innerHTML=`โหลดข้อมูลไม่สำเร็จ (${esc(e.message)}) ตรวจว่าอัปเดต Code-api.gs และ Deploy เวอร์ชันใหม่แล้ว <button class="btn" onclick="load()">ลองใหม่</button>`}
+}
+mpop();yopts(0);
+$('mb').onclick=()=>{const o=$('pop').classList.toggle('hidden')===false;$('mb').setAttribute('aria-expanded',o)};
+addEventListener('click',e=>{if(!$('ms').contains(e.target)){$('pop').classList.add('hidden');$('mb').setAttribute('aria-expanded','false')}});
+$('pop').addEventListener('change',e=>{
+  if(e.target.id==='ma'){rM.clear();if(e.target.checked)for(let i=1;i<=12;i++)rM.add(i)}
+  else e.target.checked?rM.add(+e.target.value):rM.delete(+e.target.value);
+  msync();render();
+});
+$('yr').onchange=render;
+$('sys').onchange=function(){
+  const cur=$('yr').value,ce=cur==='all'?'all':(rMode==='ce'?+cur:cur-543);rMode=this.value;
+  yopts(ce==='all'?0:(rMode==='ce'?ce:ce+543));if(ce==='all')$('yr').value='all';mpop();render();
+};
+[ld,dd,fd,pd].forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+load();
+</script>
+</body>
+</html>
