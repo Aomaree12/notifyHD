@@ -6,56 +6,73 @@
 <meta name="theme-color" content="#0a4452">
 <title>Dashboard สถิติผู้รับบริการ HD</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
 <style>
-:root{--ink:#10303a;--teal:#0f5f6e;--mist:#eef3f2;--line:#d3dedc;--paper:#fbfcfb;--muted:#5d7379}
-*{box-sizing:border-box}
-body{margin:0;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;background:var(--mist);color:var(--ink);line-height:1.5}
+:root{--ink:#17323b;--teal:#0f7385;--line:rgba(15,115,133,.16);--paper:rgba(255,255,255,.62);--muted:#587078;--r:22px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:var(--ink);line-height:1.5;overflow-x:hidden;
+  background:linear-gradient(160deg,#e4f3f5 0%,#f2eefb 55%,#fdf1ea 100%) fixed}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none}
+body::before{width:46vmax;height:46vmax;left:-14vmax;top:-12vmax;background:#7fd1dd}
+body::after{width:40vmax;height:40vmax;right:-12vmax;bottom:-10vmax;background:#ffc9a8}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid #f2b705;outline-offset:2px}
 .hidden{display:none!important}
-header{background:linear-gradient(135deg,#0a4452,#0f7385);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 18px;display:flex;gap:10px;align-items:center}
-header div{flex:1;min-width:0}header h1{margin:0;font-size:1.25rem;line-height:1.3}header small{opacity:.8}
-.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:600;background:var(--teal);color:#fff;min-height:44px}
-.btn.w{background:#fff;color:var(--teal)}
-.wrap{max-width:1100px;margin:0 auto;padding:14px 14px 40px}
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
-h2{font-size:1.1rem;margin:18px 0 10px}.panel h2{margin:0}
+header{position:relative;overflow:hidden;background:linear-gradient(135deg,#0a5666,#1698ad);color:#fff;border-radius:0 0 30px 30px;
+  padding:calc(16px + env(safe-area-inset-top,0px)) clamp(14px,3vw,28px) 22px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(10,86,102,.25)}
+header::after{content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12)}
+header div{flex:1;min-width:0;position:relative;z-index:1}header h1{margin:0;font-size:clamp(1.05rem,3.6vw,1.45rem);line-height:1.3}header small{opacity:.85}
+.logo{flex:0 0 auto!important;width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:1.5rem}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:600;background:linear-gradient(135deg,#0f7385,#1aa0b5);color:#fff;min-height:44px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 16px rgba(15,115,133,.28);position:relative;z-index:1}
+.btn.w{background:rgba(255,255,255,.92);color:var(--teal);box-shadow:none}
+.wrap{max-width:1100px;margin:0 auto;padding:14px clamp(12px,3vw,24px) 40px}
+.panel,.sc{background:var(--paper);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.8);box-shadow:0 8px 28px rgba(15,80,95,.1);border-radius:var(--r)}
+.panel{padding:16px;margin-bottom:16px}
+h2{font-size:1.1rem;margin:22px 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.panel h2{margin:0 0 8px}h2>i{color:var(--teal)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.fg{display:grid;gap:10px;grid-template-columns:1fr}@media(min-width:720px){.fg{grid-template-columns:1.4fr 1fr 1fr}}
-.fg small{display:block;font-weight:600;margin-bottom:3px}
-select,.mb{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:46px;font-weight:600}
+.fg{display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:600px){.fg{grid-template-columns:1.4fr 1fr 1fr}}
+.fg small{display:block;font-weight:600;margin-bottom:4px;color:var(--muted)}
+select,.mb{width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:16px;background:rgba(255,255,255,.85);min-height:48px;font-weight:600}
 .mb{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px}
 .ms{position:relative}
-.pop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--paper);border:1.5px solid var(--teal);border-radius:12px;box-shadow:0 12px 28px rgba(16,48,58,.2);max-height:320px;overflow:auto;padding:6px}
-.pop label,.ck{display:flex;align-items:center;gap:12px;padding:10px;min-height:44px;cursor:pointer;border-radius:8px}
-.pop label:hover{background:var(--mist)}
+.pop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:rgba(255,255,255,.97);border:1.5px solid var(--teal);border-radius:18px;box-shadow:0 14px 32px rgba(16,48,58,.22);max-height:320px;overflow:auto;padding:6px}
+.pop label,.ck{display:flex;align-items:center;gap:12px;padding:10px;min-height:44px;cursor:pointer;border-radius:12px}
+.pop label:hover{background:#eaf3f4}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal);margin:0}
-.cards{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
-@media(min-width:800px){.cards{grid-template-columns:repeat(4,1fr)}.c5{grid-template-columns:repeat(5,1fr)}}
-.sc{text-align:left;background:#fff;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px;transition:transform .15s,box-shadow .15s}
-.sc:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(16,48,58,.12)}
-.sc small{color:var(--muted);font-weight:600}.sc b{font-size:1.6rem;line-height:1.2}.sc span{font-size:.78rem;color:var(--muted)}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
+.c5 .sc:last-child{grid-column:span 2}
+@media(min-width:640px){.cards{grid-template-columns:repeat(4,1fr)}.c5{grid-template-columns:repeat(5,1fr)}.c5 .sc:last-child{grid-column:auto}}
+.sc{position:relative;overflow:hidden;text-align:left;padding:14px;display:flex;flex-direction:column;gap:2px;transition:transform .2s,box-shadow .2s}
+.sc::after{content:"";position:absolute;right:-26px;top:-26px;width:96px;height:96px;border-radius:50%;background:var(--c);opacity:.13}
+.sc:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(15,80,95,.18)}
+.sc .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:1.25rem;color:var(--c);background:rgba(255,255,255,.85);background:color-mix(in srgb,var(--c) 16%,#fff);margin-bottom:6px}
+.sc small{color:var(--muted);font-weight:600}
+.sc b{font-size:clamp(1.4rem,5vw,1.9rem);line-height:1.2}.sc b em{font-style:normal;font-weight:400;color:var(--muted);margin:0 .22em}
+.sc span{font-size:.78rem;color:var(--muted)}
 .ch{height:340px;touch-action:pan-y}@media(min-width:800px){.ch{height:440px}}
 #st{text-align:center;color:var(--muted);padding:8px}
-dialog{border:0;border-radius:20px;padding:0;width:min(720px,100%);max-height:92vh;background:var(--paper);color:var(--ink)}
-dialog::backdrop{background:rgba(10,40,48,.55)}
-@media(max-width:640px){dialog{margin:auto 0 0;max-width:100%;border-radius:20px 20px 0 0}}
-.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:1}
-.dh h3{margin:0;font-size:1.05rem}.x{width:40px;height:40px;border:0;border-radius:10px;background:var(--mist)}
-.db{padding:14px 16px}.df{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--paper)}
+dialog{border:0;border-radius:26px;padding:0;width:min(720px,calc(100% - 24px));max-height:92vh;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--ink);box-shadow:0 24px 60px rgba(10,40,48,.35)}
+dialog::backdrop{background:rgba(10,40,48,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+@media(max-width:640px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:26px 26px 0 0}}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(255,255,255,.96);z-index:1}
+.dh h3{margin:0;font-size:1.05rem}.x{width:40px;height:40px;border:0;border-radius:50%;background:#eaf3f4}
+.db{padding:14px 18px}.df{padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);position:sticky;bottom:0;background:rgba(255,255,255,.96)}
 .df .btn{width:100%}
-.li{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.li{display:block;width:100%;text-align:left;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:18px;padding:11px 14px;margin-bottom:9px;transition:transform .15s}
+.li:hover{transform:translateX(3px)}
 .li small{color:var(--teal);font-weight:600}.li div{color:var(--muted);font-size:.88rem}
 .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.kv div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.kv div{background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:14px;padding:8px 11px;min-width:0}
 .kv small{display:block;color:var(--muted);font-size:.74rem}.kv span{font-weight:600;overflow-wrap:anywhere}
-.kv input{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:8px;min-height:40px}
+.kv input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px;min-height:40px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #printArea{display:none}
-@media print{
+@media print{body::before,body::after{display:none}
 @page{size:A4 landscape;margin:12mm}
 body{background:#fff}body>*:not(#printArea){display:none!important}#printArea{display:block}
 #printArea h1{font-size:17pt;margin:0}#printArea h3{font-size:12pt;margin:12px 0 6px}.sub{font-size:10.5pt;margin:2px 0 8px}
@@ -71,43 +88,44 @@ tfoot td{font-weight:700;background:#eee!important;-webkit-print-color-adjust:ex
 </head>
 <body>
 <header>
+  <span class="logo"><i class="bi bi-droplet-half"></i></span>
   <div><h1>Dashboard สถิติผู้รับบริการ HD</h1><small>หน่วยไตเทียม สถาบันบำราศนราดูร</small></div>
-  <button class="btn w" onclick="pd.showModal()"><i class="fas fa-print"></i> PDF</button>
+  <button class="btn w" onclick="pd.showModal()"><i class="bi bi-printer-fill"></i> PDF</button>
 </header>
 
 <main class="wrap">
   <div class="panel"><div class="fg">
-    <div><small>เดือน</small><div class="ms" id="ms">
-      <button type="button" class="mb" id="mb" aria-haspopup="true" aria-expanded="false"><span id="mt"></span><i class="fas fa-chevron-down"></i></button>
+    <div><small><i class="bi bi-calendar3"></i> เดือน</small><div class="ms" id="ms">
+      <button type="button" class="mb" id="mb" aria-haspopup="true" aria-expanded="false"><span id="mt"></span><i class="bi bi-chevron-down"></i></button>
       <div class="pop hidden" id="pop"></div></div></div>
-    <div><small>รูปแบบปี</small><select id="sys"><option value="ce">ปี ค.ศ.</option><option value="be">ปี พ.ศ.</option><option value="fy">ปีงบประมาณ</option></select></div>
-    <div><small>ปี</small><select id="yr"></select></div>
+    <div><small><i class="bi bi-calendar-range"></i> รูปแบบปี</small><select id="sys"><option value="ce">ปี ค.ศ.</option><option value="be">ปี พ.ศ.</option><option value="fy">ปีงบประมาณ</option></select></div>
+    <div><small><i class="bi bi-calendar-event"></i> ปี</small><select id="yr"></select></div>
   </div></div>
   <div id="st"></div>
 
-  <h2>สถิติผู้รับบริการ <small style="font-weight:400;color:var(--muted)">(Visit / ราย) กดการ์ดเพื่อดูรายชื่อ</small></h2>
+  <h2><i class="bi bi-people-fill"></i> สถิติผู้รับบริการ <small style="font-weight:400;color:var(--muted)">(Visit / ราย) กดการ์ดเพื่อดูรายชื่อ</small></h2>
   <div class="cards" id="cS"></div>
-  <h2>Complication Intra-HD</h2>
+  <h2><i class="bi bi-heart-pulse-fill"></i> Complication Intra-HD</h2>
   <div class="cards c5" id="cC"></div>
 
-  <h2>กราฟสถิติ <button class="btn" id="rot" style="float:right;padding:6px 12px;min-height:36px" onclick="toggleRot()"><i class="fas fa-rotate"></i> หมุนอัตโนมัติ</button></h2>
-  <div class="panel"><div class="row"><h2>สถิติการให้บริการ (Visits)</h2></div><div class="ch" id="chBar"></div></div>
-  <div class="panel"><div class="row"><h2>Complication Intra-HD</h2></div><div class="ch" id="chLine"></div></div>
+  <h2><i class="bi bi-bar-chart-line-fill"></i> กราฟสถิติ <button class="btn" id="rot" style="margin-left:auto;padding:6px 16px;min-height:40px" onclick="toggleRot()"><i class="bi bi-arrow-repeat"></i> หมุนอัตโนมัติ</button></h2>
+  <div class="panel"><div class="row"><h2><i class="bi bi-bar-chart-fill"></i> สถิติการให้บริการ (Visits)</h2></div><div class="ch" id="chBar"></div></div>
+  <div class="panel"><div class="row"><h2><i class="bi bi-activity"></i> Complication Intra-HD</h2></div><div class="ch" id="chLine"></div></div>
 </main>
 
 <div id="printArea"></div>
 
-<dialog id="ld"><div class="dh"><h3 id="lt"></h3><button class="x" onclick="ld.close()" aria-label="ปิด"><i class="fas fa-times"></i></button></div><div class="db" id="lb"></div></dialog>
-<dialog id="dd"><div class="dh"><h3 id="dt"></h3><button class="x" onclick="dd.close()" aria-label="ปิด"><i class="fas fa-times"></i></button></div><div class="db"><div class="kv" id="dk"></div></div><div class="df"><button class="btn" id="eb"><i class="fas fa-edit"></i> แก้ไข (ต้องใส่รหัส)</button></div></dialog>
-<dialog id="fd"><form id="ff"><div class="dh"><h3>แก้ไขข้อมูล</h3><button type="button" class="x" onclick="fd.close()" aria-label="ปิด"><i class="fas fa-times"></i></button></div><div class="db"><div class="kv" id="fk"></div></div><div class="df"><button class="btn">บันทึก</button></div></form></dialog>
-<dialog id="pd"><div class="dh"><h3>รายงาน PDF</h3><button class="x" onclick="pd.close()" aria-label="ปิด"><i class="fas fa-times"></i></button></div>
+<dialog id="ld"><div class="dh"><h3 id="lt"></h3><button class="x" onclick="ld.close()" aria-label="ปิด"><i class="bi bi-x-lg"></i></button></div><div class="db" id="lb"></div></dialog>
+<dialog id="dd"><div class="dh"><h3 id="dt"></h3><button class="x" onclick="dd.close()" aria-label="ปิด"><i class="bi bi-x-lg"></i></button></div><div class="db"><div class="kv" id="dk"></div></div><div class="df"><button class="btn" id="eb"><i class="bi bi-pencil-square"></i> แก้ไข (ต้องใส่รหัส)</button></div></dialog>
+<dialog id="fd"><form id="ff"><div class="dh"><h3>แก้ไขข้อมูล</h3><button type="button" class="x" onclick="fd.close()" aria-label="ปิด"><i class="bi bi-x-lg"></i></button></div><div class="db"><div class="kv" id="fk"></div></div><div class="df"><button class="btn">บันทึก</button></div></form></dialog>
+<dialog id="pd"><div class="dh"><h3>รายงาน PDF</h3><button class="x" onclick="pd.close()" aria-label="ปิด"><i class="bi bi-x-lg"></i></button></div>
   <div class="db"><p style="margin:0 0 6px;color:var(--muted)">รายงานตามตัวกรองที่เลือก แจกแจงรายเดือน (ไม่มีรายชื่อผู้ป่วย) เลือกส่วนที่ต้องการ</p>
   <label class="ck"><input type="checkbox" id="p1" checked> การ์ดสรุป (Visit / ราย)</label>
   <label class="ck"><input type="checkbox" id="p2" checked> ตารางรายเดือน การให้บริการ</label>
   <label class="ck"><input type="checkbox" id="p3" checked> ตารางรายเดือน Complication</label>
   <label class="ck"><input type="checkbox" id="p4" checked> กราฟแท่ง สถิติการให้บริการ (Visits)</label>
   <label class="ck"><input type="checkbox" id="p5" checked> กราฟเส้น Complication Intra-HD</label></div>
-  <div class="df"><button class="btn" onclick="doPrint()"><i class="fas fa-print"></i> สร้างรายงาน / พิมพ์</button></div></dialog>
+  <div class="df"><button class="btn" onclick="doPrint()"><i class="bi bi-printer-fill"></i> สร้างรายงาน / พิมพ์</button></div></dialog>
 
 <script>
 const API='https://script.google.com/macros/s/AKfycbzAmljMhpZDxptS6FGOXMvTCE8eN7zHE6EiTrEjM7GzQzILrM2AveyeraAsT8p7irQ/exec';
@@ -168,7 +186,9 @@ function periods(R){
 }
 
 /* ===== การ์ด ===== */
-const cardH=(l,v,i,k,pc)=>`<button class="sc" style="--c:${COL[i%8]}" onclick="openList('${k}',${i})"><small>${l}</small><b>${v[0]} / ${v[1]}</b><span>Visit / ราย${pc!=null?' &nbsp;|&nbsp; '+pc+'%':''}</span></button>`;
+const IS=['people-fill','lightning-charge-fill','hourglass-split','hospital','heart-pulse-fill','shield-plus','building','virus'];
+const IC=['arrow-down-circle-fill','bandaid-fill','thermometer-snow','activity','exclamation-triangle-fill'];
+const cardH=(l,v,i,k,pc)=>`<button class="sc" style="--c:${COL[i%8]}" onclick="openList('${k}',${i})"><i class="bi bi-${(k==='s'?IS:IC)[i]} ic"></i><small>${l}</small><b>${v[0]}<em>/</em>${v[1]}</b><span>Visit / ราย${pc!=null?' &nbsp;|&nbsp; '+pc+'%':''}</span></button>`;
 function render(){
   const R=rows(),tot=R.length||1;
   $('cS').innerHTML=SV.map((c,i)=>cardH(c[0],calc(R,c[1]),i,'s')).join('');
