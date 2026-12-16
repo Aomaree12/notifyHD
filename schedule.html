@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5f6e">
+<title>ตารางฟอกเลือด</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+:root{
+  --ink:#10303a; --teal:#0f5f6e; --teal-dk:#0a4452; --mist:#eef3f2; --paper:#fbfcfb;
+  --line:#d3dedc; --muted:#5d7379; --rose:#b4234a; --rose-bg:#fde8ee; --sky-bg:#e1f0f2;
+  --amber:#b7791f; --radius:14px; --nav-h:64px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'IBM Plex Sans Thai','Sarabun',system-ui,sans-serif;background:var(--mist);color:var(--ink);font-size:16px;line-height:1.5;
+  padding-bottom:calc(var(--nav-h) + 24px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.hidden{display:none!important}
+
+/* login */
+#login{position:fixed;inset:0;background:var(--teal-dk);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.login-box{background:var(--paper);border-radius:20px;padding:28px 24px;width:100%;max-width:360px}
+.login-box h1{margin:0 0 4px;font-size:1.6rem}
+.login-box p{margin:0 0 20px;color:var(--muted)}
+.pin{width:100%;font-size:1.8rem;letter-spacing:.5em;text-align:center;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:600;background:var(--teal);color:#fff;min-height:46px}
+.btn:active{background:var(--teal-dk)}
+.btn.block{width:100%;margin-top:14px}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.btn.warn{background:#c2410c}.btn.danger{background:var(--rose)}
+.err{color:var(--rose);min-height:1.4em;margin:10px 0 0;font-size:.95rem}
+
+/* header */
+header.top{background:var(--teal);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 14px;display:flex;align-items:center;gap:12px}
+header.top .ttl{flex:1;min-width:0}
+header.top h1{margin:0;font-size:1.35rem;line-height:1.2}
+header.top small{opacity:.8;font-size:.85rem}
+.ibtn{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:1.05rem}
+.add{background:#fff;color:var(--teal);font-weight:700;padding:0 16px;height:44px;border:0;border-radius:12px;display:flex;align-items:center;gap:8px}
+@media(max-width:520px){.add span{display:none}.add{width:44px;padding:0;justify-content:center}}
+
+.wrap{max-width:1080px;margin:0 auto;padding:14px 14px 0}
+
+/* filter */
+.filter{display:flex;gap:10px;margin-bottom:14px}
+.filter select,.filter input{flex:1;min-width:0;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font-weight:600;color:var(--teal-dk);min-height:46px}
+.filter input{flex:0 0 110px}
+
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);
+  background:var(--paper);border-top:1px solid var(--line);display:flex;z-index:20}
+nav.tabs button{flex:1;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.78rem;font-weight:600}
+nav.tabs button i{font-size:1.15rem}
+nav.tabs button.on{color:var(--teal);box-shadow:inset 0 3px 0 var(--teal)}
+@media(min-width:800px){
+  nav.tabs{position:static;height:auto;padding:4px;border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+  nav.tabs button{flex-direction:row;gap:8px;font-size:.95rem;padding:11px;border-radius:10px}
+  nav.tabs button.on{background:var(--teal);color:#fff;box-shadow:none}
+  body{padding-bottom:40px}
+}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.panel h2{margin:0 0 12px;font-size:1.15rem}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.pill{background:var(--sky-bg);color:var(--teal-dk);padding:5px 14px;border-radius:99px;font-weight:600;font-size:.9rem}
+.empty{color:var(--muted);text-align:center;padding:26px 8px}
+
+/* month */
+.dow,.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow div{text-align:center;font-size:.78rem;color:var(--muted);font-weight:600;padding:4px 0}
+.mgrid{gap:3px}
+.cell{min-height:56px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:5px;text-align:left;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.cell.blank{border-color:transparent;background:none}
+.cell .dn{font-size:.8rem;font-weight:600;color:var(--muted)}
+.cell.today .dn{background:var(--teal);color:#fff;border-radius:99px;padding:0 7px;align-self:flex-start}
+.cell.sel{border:2px solid var(--teal);background:var(--sky-bg)}
+.cell .cnt{align-self:center;background:var(--teal);color:#fff;border-radius:99px;min-width:24px;text-align:center;font-size:.8rem;font-weight:700;padding:1px 6px}
+.cell .cnt.b{background:var(--rose)}
+.tag{display:none;font-size:.72rem;padding:2px 6px;border-radius:6px;background:var(--sky-bg);border-left:3px solid var(--teal);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.b{background:var(--rose-bg);border-color:var(--rose)}
+.more{display:none;font-size:.7rem;color:var(--muted)}
+@media(min-width:700px){
+  .cell{min-height:104px;padding:6px}
+  .cell .cnt{display:none}.tag,.more{display:block}
+}
+
+/* patient cards */
+.plist{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:640px){.plist{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:960px){.plist{grid-template-columns:repeat(3,1fr)}}
+.pc{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:12px;padding:12px 14px}
+.pc.b24{border-left-color:var(--rose)}
+.pc .nm{font-weight:700;display:block;overflow-wrap:anywhere}
+.pc .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.88rem;color:var(--muted);margin-top:4px}
+.pc .chip{background:var(--mist);border-radius:6px;padding:0 8px;color:var(--ink)}
+.pc .dt{font-size:.8rem;color:var(--teal);font-weight:600}
+.daytitle{margin:16px 0 10px;font-weight:700}
+
+/* week */
+.week{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:800px){.week{grid-template-columns:repeat(5,1fr)}}
+.wday{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.wday.today{border:2px solid var(--teal)}
+.wday h3{margin:0 0 8px;font-size:.95rem;display:flex;justify-content:space-between}
+.wday h3 span{color:var(--muted);font-weight:500}
+.wday .pc{margin-bottom:8px;padding:9px 11px}
+.nav{display:flex;align-items:center;gap:6px}
+.nav button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.nav b{padding:0 6px;font-size:.92rem}
+
+/* search */
+.search{position:relative;flex:1;min-width:200px}
+.search input{width:100%;padding:11px 12px 11px 38px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:46px}
+.search i{position:absolute;left:13px;top:15px;color:var(--muted)}
+
+/* report */
+.stats{display:grid;gap:10px;grid-template-columns:repeat(2,1fr);margin-bottom:12px}
+@media(min-width:800px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat p{margin:0;font-size:.85rem;color:var(--muted)}
+.stat h3{margin:0;font-size:2rem;line-height:1.2}
+.stat.b h3{color:var(--rose)}
+.brk{display:grid;gap:12px;grid-template-columns:1fr;margin-bottom:12px}
+@media(min-width:800px){.brk{grid-template-columns:repeat(3,1fr)}}
+.brk .panel{max-height:320px;overflow:auto}
+.bar{margin-bottom:9px;font-size:.9rem}
+.bar div:first-child{display:flex;justify-content:space-between;gap:8px}
+.bar .t{height:6px;background:var(--mist);border-radius:4px;margin-top:3px}
+.bar .t i{display:block;height:100%;background:var(--teal);border-radius:4px}
+.wk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.wk div{text-align:center;background:var(--mist);border-radius:10px;padding:10px 2px}
+.wk b{display:block;font-size:1.5rem}
+.wk span{font-size:.8rem;color:var(--muted)}
+
+/* report filter */
+.rf{margin-bottom:12px}
+.seg{display:flex;background:var(--mist);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:10px 4px;font-weight:600;color:var(--muted);min-height:44px}
+.seg button.on{background:var(--teal);color:#fff}
+.ryear{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ryear label{font-weight:600;white-space:nowrap}
+.ryear input{flex:1;min-width:0;max-width:160px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;min-height:44px;font-weight:600}
+.rm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.lnk{border:0;background:none;color:var(--teal);font-weight:600;padding:6px 8px;min-height:36px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(min-width:640px){.chips{grid-template-columns:repeat(6,1fr)}}
+.chip-m{position:relative;display:block}
+.chip-m input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chip-m span{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:600;font-size:.92rem}
+.chip-m input:checked + span{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip-m input:checked + span::before{content:"\2713"}
+.chip-m input:focus-visible + span{outline:3px solid #f2b705;outline-offset:2px}
+
+/* dialogs */
+dialog{border:0;border-radius:20px;padding:0;width:min(720px,100%);max-height:92vh;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(10,40,48,.55)}
+@media(max-width:640px){
+  dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:20px 20px 0 0;max-height:94vh}
+}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:1}
+.dh h3{margin:0;font-size:1.1rem;overflow-wrap:anywhere}
+.db{padding:16px}
+.df{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--paper)}
+.df .btn{flex:1}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:640px){.kv{grid-template-columns:repeat(3,1fr)}}
+.kv div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.kv small{display:block;color:var(--muted);font-size:.74rem}
+.kv span{font-weight:600;overflow-wrap:anywhere;font-size:.95rem}
+.kv .yes{color:var(--rose)}
+.kv a{color:var(--teal)}
+.fg{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+@media(min-width:720px){.fg{grid-template-columns:repeat(4,1fr)}}
+.f{grid-column:span 1}.f.s2{grid-column:span 2}.f.sf{grid-column:1/-1}
+.f label{display:block;font-size:.85rem;font-weight:600;margin-bottom:3px}
+.f input,.f select,.f textarea{width:100%;padding:10px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;min-height:44px}
+.f.date{background:var(--sky-bg);border-radius:10px;padding:8px}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="login-box" id="loginForm" autocomplete="off">
+    <h1>ตารางฟอกเลือด</h1>
+    <p>ใส่รหัสผ่านเพื่อดูข้อมูล</p>
+    <input class="pin" id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="รหัสผ่าน" required>
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="btn block" id="loginBtn">เข้าสู่ระบบ</button>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="ttl"><h1>ตารางฟอกเลือด</h1><small id="today"></small></div>
+    <button class="add" onclick="openForm()"><i class="fas fa-plus"></i><span>บันทึกเคสใหม่</span></button>
+    <button class="ibtn" onclick="logout()" aria-label="ออกจากระบบ"><i class="fas fa-power-off"></i></button>
+  </header>
+
+  <div class="wrap">
+    <div class="filter" id="gFilter">
+      <select id="fMonth" aria-label="เดือน" onchange="applyFilter()">
+        <option value="all">ทุกเดือน</option>
+      </select>
+      <input id="fYear" type="number" inputmode="numeric" aria-label="ปี ค.ศ." placeholder="ปี ค.ศ." onchange="applyFilter()">
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="list"><i class="fas fa-address-book"></i>รายชื่อ</button>
+      <button data-tab="month"><i class="fas fa-calendar-alt"></i>รายเดือน</button>
+      <button data-tab="week"><i class="fas fa-calendar-week"></i>รายสัปดาห์</button>
+      <button data-tab="report"><i class="fas fa-chart-pie"></i>สถิติ</button>
+    </nav>
+
+    <div id="status" class="empty hidden"></div>
+
+    <section id="v-list" class="panel hidden">
+      <div class="row"><h2 id="listTitle" style="margin:0">รายชื่อผู้ป่วย</h2>
+        <div class="search"><i class="fas fa-search"></i><input id="q" type="search" placeholder="ค้นหาชื่อ หรือ HN" oninput="renderList()"></div>
+      </div>
+      <div id="listBody" class="plist"></div>
+    </section>
+
+    <section id="v-month" class="panel hidden">
+      <div class="row"><h2 style="margin:0">ปฏิทินรายเดือน</h2><span class="pill" id="mLabel"></span></div>
+      <div class="dow"><div>อา.</div><div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div>ส.</div></div>
+      <div class="mgrid" id="mGrid"></div>
+      <div class="daytitle" id="dayTitle"></div>
+      <div class="plist" id="dayList"></div>
+    </section>
+
+    <section id="v-week" class="panel hidden">
+      <div class="row"><h2 style="margin:0">เวรประจำสัปดาห์</h2>
+        <div class="nav"><button onclick="moveWeek(-7)" aria-label="สัปดาห์ก่อน"><i class="fas fa-chevron-left"></i></button><b id="wLabel"></b><button onclick="moveWeek(7)" aria-label="สัปดาห์ถัดไป"><i class="fas fa-chevron-right"></i></button></div>
+      </div>
+      <div class="week" id="wGrid"></div>
+    </section>
+
+    <section id="v-report" class="hidden">
+      <div class="panel rf">
+        <div class="seg" id="rMode" role="group" aria-label="รูปแบบปี">
+          <button type="button" data-m="ce" class="on">ปี ค.ศ.</button>
+          <button type="button" data-m="be">ปี พ.ศ.</button>
+          <button type="button" data-m="fy">ปีงบประมาณ</button>
+        </div>
+        <div class="ryear"><label for="rYear" id="rYearLbl">ปี ค.ศ.</label><input id="rYear" type="number" inputmode="numeric"></div>
+        <div class="rm-head"><b>เลือกเดือน</b><span><button type="button" class="lnk" id="rAll">เลือกทั้งหมด</button><button type="button" class="lnk" id="rNone">ล้าง</button></span></div>
+        <div class="chips" id="rMonths"></div>
+      </div>
+      <h2 id="rTitle" style="margin:0 0 12px"></h2>
+      <div class="stats">
+        <div class="stat"><p>เคสทั้งหมด</p><h3 id="rTotal">0</h3></div>
+        <div class="stat"><p>Chronic</p><h3 id="rChronic">0</h3></div>
+        <div class="stat"><p>Acute / AKI</p><h3 id="rAcute">0</h3></div>
+        <div class="stat b"><p>B24</p><h3 id="rB24">0</h3></div>
+      </div>
+      <div class="brk">
+        <div class="panel"><h2>สิทธิ์การรักษา</h2><div id="rIns"></div></div>
+        <div class="panel"><h2>Vascular access</h2><div id="rVa"></div></div>
+        <div class="panel"><h2>แผนก Admitted</h2><div id="rDept"></div></div>
+      </div>
+      <div class="brk" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+        <div class="panel"><h2>Pre HD On Inotrope</h2><div id="rIno"></div></div>
+        <div class="panel"><h2>EID</h2><div id="rEid"></div></div>
+      </div>
+      <div class="panel"><h2>จำนวนเคสแยกตามวัน</h2>
+        <div class="wk">
+          <div><b id="rMon">0</b><span>จันทร์</span></div><div><b id="rTue">0</b><span>อังคาร</span></div>
+          <div><b id="rWed">0</b><span>พุธ</span></div><div><b id="rThu">0</b><span>พฤหัสฯ</span></div>
+          <div><b id="rFri">0</b><span>ศุกร์</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<dialog id="viewDlg">
+  <div class="dh"><h3 id="vName"></h3><button class="ibtn" style="background:var(--mist);color:var(--ink)" onclick="viewDlg.close()" aria-label="ปิด"><i class="fas fa-times"></i></button></div>
+  <div class="db"><div class="kv" id="vBody"></div></div>
+  <div class="df"><button class="btn warn" id="bEdit"><i class="fas fa-edit"></i> แก้ไข</button><button class="btn danger" id="bDel"><i class="fas fa-trash-alt"></i> ลบ</button></div>
+</dialog>
+
+<dialog id="formDlg">
+  <form id="pForm" autocomplete="off">
+    <div class="dh"><h3 id="fTitle">บันทึกเคสใหม่</h3><button type="button" class="ibtn" style="background:var(--mist);color:var(--ink)" onclick="formDlg.close()" aria-label="ปิด"><i class="fas fa-times"></i></button></div>
+    <div class="db"><input type="hidden" name="row" id="fRow"><div class="fg" id="fFields"></div></div>
+    <div class="df"><button class="btn" id="fSave" type="submit"><i class="fas fa-save"></i> บันทึกข้อมูล</button></div>
+  </form>
+</dialog>
+
+<script>
+/* ===== ตั้งค่า ===== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzAmljMhpZDxptS6FGOXMvTCE8eN7zHE6EiTrEjM7GzQzILrM2AveyeraAsT8p7irQ/exec';
+
+/* ===== ตัวช่วย ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => parseInt(v, 10);
+const MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const DAYS = ['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์'];
+const isB24 = p => p['B24'] === 'Yes';
+const isAcute = p => ['Acute','AKI'].includes(p['ประเภท']);
+const on = (p,d,m,y) => num(p['วัน'])===d && num(p['เดือน'])===m && num(p['ปี'])===y;
+
+let data = [], tab = 'list', selDay = null, weekStart = new Date();
+
+/* ===== เรียก API ===== */
+async function api(action, payload = {}) {
+  const res = await fetch(API_URL, {
+    method: 'POST', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, pin: sessionStorage.getItem('hdPin'), ...payload })
+  });
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || 'เกิดข้อผิดพลาด');
+  return json;
+}
+
+/* ===== เข้าสู่ระบบ ===== */
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('loginErr').textContent = '';
+  $('loginBtn').disabled = true;
+  sessionStorage.setItem('hdPin', $('pin').value);
+  try { await boot(); }
+  catch (err) {
+    sessionStorage.removeItem('hdPin');
+    $('loginErr').textContent = err.message === 'unauthorized' ? 'รหัสผ่านไม่ถูกต้อง' : 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';
+    $('pin').value = '';
+  }
+  $('loginBtn').disabled = false;
+});
+
+function logout() { sessionStorage.removeItem('hdPin'); location.reload(); }
+
+async function boot() {
+  const res = await api('list');
+  data = res.data || [];
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  if (!bootDone) initUI();
+  applyFilter();
+}
+let bootDone = false;
+
+function initUI() {
+  bootDone = true;
+  MONTHS.forEach((m, i) => $('fMonth').insertAdjacentHTML('beforeend', `<option value="${i+1}">${m}</option>`));
+  const now = new Date();
+  $('fMonth').value = now.getMonth() + 1;
+  $('fYear').value = now.getFullYear();
+  $('today').textContent = now.toLocaleDateString('th-TH', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  buildForm();
+  initReportFilter();
+  [viewDlg, formDlg].forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+  setTab('list');
+}
+
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  ['list','month','week','report'].forEach(v => $('v-' + v).classList.toggle('hidden', v !== t));
+  $('gFilter').classList.toggle('hidden', t === 'report');
+}
+
+async function reload() {
+  const res = await api('list');
+  data = res.data || [];
+  render();
+}
+
+/* ===== ตัวกรอง ===== */
+function filt() {
+  const mv = $('fMonth').value;
+  const y = num($('fYear').value) || new Date().getFullYear();
+  const m = mv === 'all' ? new Date().getMonth() + 1 : num(mv);
+  return { all: mv === 'all', m, y };
+}
+
+function monday(d) { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+
+function applyFilter() {
+  const { m, y } = filt();
+  const now = new Date();
+  selDay = (m === now.getMonth() + 1 && y === now.getFullYear()) ? now.getDate() : null;
+  weekStart = (selDay !== null) ? monday(now) : monday(new Date(y, m - 1, 1));
+  if (weekStart.getMonth() !== m - 1 && selDay === null && new Date(y, m - 1, 1).getDay() % 6 === 0) {
+    weekStart = monday(new Date(y, m - 1, 3));
+  }
+  render();
+}
+
+function render() { renderMonth(); renderWeek(); renderList(); renderReport(); }
+
+/* ===== การ์ดผู้ป่วย ===== */
+function card(p, showDate) {
+  return `<button type="button" class="pc ${isB24(p) ? 'b24' : ''}" onclick="openView(${num(p.row)})">
+    ${showDate ? `<span class="dt">${esc(p['วัน'])}/${esc(p['เดือน'])}/${esc(p['ปี'])}</span>` : ''}
+    <span class="nm">${esc(p['ชื่อ นามสกุล'])}</span>
+    <span class="meta"><span>HN ${esc(p['HN'] || '-')}</span><span>UF ${esc(p['Set UF'] || '-')}</span>
+    <span class="chip">${esc(p['แผนก Admited'] || 'OPD')}</span></span></button>`;
+}
+
+/* ===== รายเดือน ===== */
+function renderMonth() {
+  const { m, y, all } = filt();
+  $('mLabel').textContent = `${MONTHS[m-1]} ${y}${all ? ' (เดือนปัจจุบัน)' : ''}`;
+  const first = new Date(y, m - 1, 1).getDay(), dim = new Date(y, m, 0).getDate();
+  const now = new Date();
+  let h = '';
+  for (let i = 0; i < first; i++) h += '<div class="cell blank"></div>';
+  for (let d = 1; d <= dim; d++) {
+    const ps = data.filter(p => on(p, d, m, y));
+    const isToday = d === now.getDate() && m === now.getMonth() + 1 && y === now.getFullYear();
+    const hasB = ps.some(isB24);
+    h += `<button type="button" class="cell ${isToday ? 'today' : ''} ${d === selDay ? 'sel' : ''}" onclick="pickDay(${d})" aria-label="วันที่ ${d} มี ${ps.length} เคส">
+      <span class="dn">${d}</span>
+      ${ps.length ? `<span class="cnt ${hasB ? 'b' : ''}">${ps.length}</span>` : ''}
+      ${ps.slice(0, 2).map(p => `<span class="tag ${isB24(p) ? 'b' : ''}">${esc(p['ชื่อ นามสกุล'])}</span>`).join('')}
+      ${ps.length > 2 ? `<span class="more">+${ps.length - 2} เคส</span>` : ''}</button>`;
+  }
+  $('mGrid').innerHTML = h;
+  renderDay();
+}
+
+function pickDay(d) { selDay = d; renderMonth(); $('dayTitle').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+
+function renderDay() {
+  const { m, y } = filt();
+  if (selDay === null) { $('dayTitle').textContent = 'แตะวันที่เพื่อดูรายชื่อ'; $('dayList').innerHTML = ''; return; }
+  const ps = data.filter(p => on(p, selDay, m, y));
+  $('dayTitle').textContent = `วันที่ ${selDay} ${MONTHS[m-1]} (${ps.length} เคส)`;
+  $('dayList').innerHTML = ps.length ? ps.map(p => card(p)).join('') : '<div class="empty" style="grid-column:1/-1">ไม่มีเคสในวันนี้</div>';
+}
+
+/* ===== รายสัปดาห์ ===== */
+function moveWeek(n) { weekStart.setDate(weekStart.getDate() + n); renderWeek(); }
+
+function renderWeek() {
+  const end = new Date(weekStart); end.setDate(end.getDate() + 4);
+  const sh = d => `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
+  $('wLabel').textContent = `${sh(weekStart)} - ${sh(end)} ${end.getFullYear()}`;
+  const now = new Date();
+  let h = '';
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(weekStart); d.setDate(d.getDate() + i);
+    const ps = data.filter(p => on(p, d.getDate(), d.getMonth() + 1, d.getFullYear()));
+    const today = d.toDateString() === now.toDateString();
+    h += `<div class="wday ${today ? 'today' : ''}"><h3>${DAYS[i]}<span>${d.getDate()}/${d.getMonth() + 1}</span></h3>
+      ${ps.length ? ps.map(p => card(p)).join('') : '<div class="empty" style="padding:10px">ว่าง</div>'}</div>`;
+  }
+  $('wGrid').innerHTML = h;
+}
+
+/* ===== รายชื่อ ===== */
+function renderList() {
+  const { m, y, all } = filt();
+  const kw = $('q').value.trim().toLowerCase();
+  const list = data.filter(p => num(p['ปี']) === y && (all || num(p['เดือน']) === m) &&
+    (String(p['ชื่อ นามสกุล'] || '').toLowerCase().includes(kw) || String(p['HN'] || '').toLowerCase().includes(kw)))
+    .sort((a, b) => (num(b['เดือน']) - num(a['เดือน'])) || (num(b['วัน']) - num(a['วัน'])));
+  $('listTitle').textContent = `รายชื่อผู้ป่วย (${list.length})`;
+  $('listBody').innerHTML = list.length ? list.map(p => card(p, true)).join('') : '<div class="empty" style="grid-column:1/-1">ไม่พบข้อมูล</div>';
+}
+
+/* ===== สถิติ ===== */
+function breakdown(arr, key) {
+  const c = {};
+  arr.forEach(p => { let v = String(p[key] ?? '').trim(); if (!v || v.toLowerCase() === 'n/a') v = 'ไม่ระบุ'; c[v] = (c[v] || 0) + 1; });
+  const s = Object.entries(c).sort((a, b) => b[1] - a[1]);
+  if (!s.length) return '<div class="empty" style="padding:8px">ไม่มีข้อมูล</div>';
+  const max = s[0][1];
+  return s.map(([k, n]) => `<div class="bar"><div><span>${esc(k)}</span><b>${n}</b></div><div class="t"><i style="width:${n / max * 100}%"></i></div></div>`).join('');
+}
+
+const MS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+let rMode = 'ce';
+const rMonths = new Set([1,2,3,4,5,6,7,8,9,10,11,12]);
+const MODE_LABEL = { ce:'ปี ค.ศ.', be:'ปี พ.ศ.', fy:'ปีงบประมาณ (พ.ศ.)' };
+const monthOrder = () => rMode === 'fy' ? [10,11,12,1,2,3,4,5,6,7,8,9] : [1,2,3,4,5,6,7,8,9,10,11,12];
+
+function defaultReportYear(mode) {
+  const n = new Date(), y = n.getFullYear(), m = n.getMonth() + 1;
+  if (mode === 'ce') return y;
+  return (mode === 'fy' && m >= 10 ? y + 1 : y) + 543;
+}
+
+function initReportFilter() {
+  $('rYear').value = defaultReportYear('ce');
+  drawMonthChips();
+  $('rYear').addEventListener('input', renderReport);
+  $('rAll').addEventListener('click', () => { for (let i = 1; i <= 12; i++) rMonths.add(i); drawMonthChips(); renderReport(); });
+  $('rNone').addEventListener('click', () => { rMonths.clear(); drawMonthChips(); renderReport(); });
+  $('rMonths').addEventListener('change', e => {
+    const v = num(e.target.value);
+    e.target.checked ? rMonths.add(v) : rMonths.delete(v);
+    renderReport();
+  });
+  $('rMode').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.m === rMode) return;
+    const cur = num($('rYear').value);
+    const ce = isNaN(cur) ? null : (rMode === 'ce' ? cur : cur - 543);
+    rMode = b.dataset.m;
+    $('rYear').value = ce === null ? defaultReportYear(rMode) : (rMode === 'ce' ? ce : ce + 543);
+    $('rYearLbl').textContent = MODE_LABEL[rMode];
+    document.querySelectorAll('#rMode button').forEach(x => x.classList.toggle('on', x === b));
+    drawMonthChips();
+    renderReport();
+  });
+}
+
+function drawMonthChips() {
+  $('rMonths').innerHTML = monthOrder().map(m =>
+    `<label class="chip-m"><input type="checkbox" value="${m}" ${rMonths.has(m) ? 'checked' : ''}><span>${MS[m-1]}</span></label>`).join('');
+}
+
+function reportTitle(Y) {
+  const yr = isNaN(Y) ? '' : Y;
+  let t = rMode === 'ce' ? `ปี ค.ศ. ${yr}` : rMode === 'be' ? `ปี พ.ศ. ${yr}` :
+    `ปีงบประมาณ ${yr}${isNaN(Y) ? '' : ` (ต.ค. ${Y - 1} - ก.ย. ${Y})`}`;
+  const ms = monthOrder().filter(m => rMonths.has(m));
+  const mt = ms.length === 12 ? 'ทุกเดือน' : ms.length === 0 ? 'ยังไม่ได้เลือกเดือน' : ms.map(m => MS[m-1]).join(' ');
+  return `สรุปสถิติ ${t}<br><small style="font-weight:500;color:var(--muted)">${mt}</small>`;
+}
+
+function renderReport() {
+  const Y = num($('rYear').value);
+  const base = Y - (rMode === 'ce' ? 0 : 543);
+  const f = data.filter(p => {
+    const y = num(p['ปี']), m = num(p['เดือน']);
+    const yr = rMode === 'fy' ? (m >= 10 ? y + 1 : y) : y;
+    return yr === base && rMonths.has(m);
+  });
+  $('rTitle').innerHTML = reportTitle(Y);
+  $('rTotal').textContent = f.length;
+  $('rChronic').textContent = f.filter(p => p['ประเภท'] === 'Chronic').length;
+  $('rAcute').textContent = f.filter(isAcute).length;
+  $('rB24').textContent = f.filter(isB24).length;
+  $('rIns').innerHTML = breakdown(f, 'สิทธิ์การรักษา');
+  $('rVa').innerHTML = breakdown(f, 'Vascular access');
+  $('rDept').innerHTML = breakdown(f, 'แผนก Admited');
+  $('rIno').innerHTML = breakdown(f, 'Pre HD On Inotrop');
+  $('rEid').innerHTML = breakdown(f, 'EID');
+  const c = [0, 0, 0, 0, 0, 0, 0];
+  f.forEach(p => c[new Date(num(p['ปี']), num(p['เดือน']) - 1, num(p['วัน'])).getDay()]++);
+  ['Mon','Tue','Wed','Thu','Fri'].forEach((k, i) => $('r' + k).textContent = c[i + 1]);
+}
+
+/* ===== รายละเอียด ===== */
+function openView(row) {
+  const p = data.find(r => num(r.row) === row);
+  if (!p) return;
+  $('vName').textContent = p['ชื่อ นามสกุล'];
+  $('vBody').innerHTML = Object.keys(p).filter(k => k !== 'row' && k !== 'ชื่อ นามสกุล').map(k => {
+    const raw = p[k] === '' || p[k] == null ? '-' : String(p[k]);
+    let v = esc(raw);
+    if (/^https?:\/\//i.test(raw)) v = `<a href="${esc(raw)}" target="_blank" rel="noopener">เปิดดู</a>`;
+    return `<div><small>${esc(k)}</small><span class="${raw === 'Yes' ? 'yes' : ''}">${v}</span></div>`;
+  }).join('');
+  $('bEdit').onclick = () => { viewDlg.close(); openForm(row); };
+  $('bDel').onclick = () => { viewDlg.close(); removeRow(row); };
+  viewDlg.showModal();
+}
+
+/* ===== ฟอร์ม ===== */
+const YN = ['No', 'Yes'];
+const FIELDS = [
+  { k:'HN', l:'HN', cls:'s2' },
+  { k:'ชื่อ นามสกุล', l:'ชื่อ - นามสกุล', cls:'s2', req:1 },
+  { k:'Dx', l:'Dx', cls:'s2' },
+  { k:'ประเภท', l:'ประเภท', opts:['Chronic','AKI','Acute'] },
+  { k:'สิทธิ์การรักษา', l:'สิทธิ์การรักษา', list:['จ่ายตรง','บัตรทอง','ปกส','รัฐวิสาหกิจ','เงินสด'] },
+  { k:'Vascular access', l:'Vascular access', cls:'s2', list:['Rt AVF','Lt AVF','Rt AVG','Lt AVG','Rt IJ Perm cath','Lt IJ Perm cath','Rt IJ DLC','Lt IJ DLC','Femoral'] },
+  { k:'อาการทั่วไป', l:'อาการทั่วไป', cls:'sf', area:1 },
+  { k:'Pre HD On Inotrop', l:'Pre HD On Inotrope', opts:YN },
+  { k:'On O2', l:'On O2' },
+  { k:'Complication', l:'Complication', cls:'s2' },
+  { k:'Set UF', l:'Set UF' },
+  { k:'UF Net', l:'UF Net' },
+  { k:'HD sheet', l:'HD sheet (ลิงก์)', cls:'s2' },
+  { k:'แผนก Admited', l:'แผนก Admitted' },
+  { k:'Set HD at', l:'Set HD at' },
+  { k:'Risk regiter', l:'Risk register', opts:YN },
+  { k:'EID', l:'EID', opts:YN },
+  { k:'B24', l:'B24', opts:YN },
+  { k:'Post HD ปรับเพิ่ม Rate Innotrope', l:'Post HD ปรับเพิ่ม Rate Inotrope', cls:'s2', opts:YN },
+  { k:'หมายเหตุ', l:'หมายเหตุ', cls:'sf' }
+];
+
+function buildForm() {
+  let h = ['วัน','เดือน','ปี'].map((k, i) =>
+    `<div class="f date"><label for="f_${i}">${k}${k === 'ปี' ? ' (ค.ศ.)' : ''}</label><input id="f_${i}" name="${k}" type="number" inputmode="numeric" required></div>`).join('')
+    + '<div class="f"></div>';
+  FIELDS.forEach((f, i) => {
+    const id = 'ff_' + i;
+    let ctl;
+    if (f.opts) ctl = `<select id="${id}" name="${esc(f.k)}">${f.opts.map(o => `<option>${o}</option>`).join('')}</select>`;
+    else if (f.area) ctl = `<textarea id="${id}" name="${esc(f.k)}" rows="2"></textarea>`;
+    else ctl = `<input id="${id}" name="${esc(f.k)}" type="text" ${f.list ? `list="dl_${i}"` : ''} ${f.req ? 'required' : ''}>` +
+      (f.list ? `<datalist id="dl_${i}">${f.list.map(o => `<option value="${o}">`).join('')}</datalist>` : '');
+    h += `<div class="f ${f.cls || ''}"><label for="${id}">${f.l}</label>${ctl}</div>`;
+  });
+  $('fFields').innerHTML = h;
+}
+
+function setVal(el, v) {
+  if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === v)) el.add(new Option(v, v));
+  el.value = v;
+}
+
+function openForm(row) {
+  const form = $('pForm');
+  form.reset();
+  $('fRow').value = '';
+  const now = new Date();
+  [now.getDate(), now.getMonth() + 1, now.getFullYear()].forEach((v, i) => $('f_' + i).value = v);
+  $('fTitle').textContent = 'บันทึกเคสใหม่';
+  if (row) {
+    const p = data.find(r => num(r.row) === row);
+    if (!p) return;
+    $('fTitle').textContent = 'แก้ไขข้อมูลผู้ป่วย';
+    $('fRow').value = row;
+    [...form.elements].forEach(el => { if (el.name && el.name !== 'row' && p[el.name] != null && p[el.name] !== '') setVal(el, p[el.name]); });
+  }
+  formDlg.showModal();
+}
+
+$('pForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target).entries());
+  $('fSave').disabled = true;
+  try {
+    await api('save', { data: body });
+    formDlg.close();
+    await reload();
+    Swal.fire({ icon:'success', title:'บันทึกแล้ว', timer:1200, showConfirmButton:false });
+  } catch (err) {
+    Swal.fire({ icon:'error', title:'บันทึกไม่สำเร็จ', text: err.message, confirmButtonColor:'#0f5f6e' });
+  }
+  $('fSave').disabled = false;
+});
+
+function removeRow(row) {
+  Swal.fire({ title:'ลบข้อมูลนี้?', text:'ข้อมูลจะถูกลบออกจาก Sheet และกู้คืนไม่ได้', icon:'warning', showCancelButton:true,
+    confirmButtonColor:'#b4234a', confirmButtonText:'ลบข้อมูล', cancelButtonText:'ยกเลิก' }).then(async r => {
+    if (!r.isConfirmed) return;
+    try { await api('delete', { row }); await reload(); Swal.fire({ icon:'success', title:'ลบแล้ว', timer:1200, showConfirmButton:false }); }
+    catch (err) { Swal.fire({ icon:'error', title:'ลบไม่สำเร็จ', text: err.message, confirmButtonColor:'#0f5f6e' }); }
+  });
+}
+
+/* ===== เริ่มทำงาน ===== */
+window.addEventListener('DOMContentLoaded', () => {
+  if (sessionStorage.getItem('hdPin')) boot().catch(() => { sessionStorage.removeItem('hdPin'); });
+});
+</script>
+</body>
+</html>
