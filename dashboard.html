@@ -10,6 +10,8 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 :root{--ink:#17323b;--teal:#0f7385;--line:rgba(15,115,133,.16);--paper:rgba(255,255,255,.62);--muted:#587078;--r:22px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -33,7 +35,7 @@ header div{flex:1;min-width:0;position:relative;z-index:1}header h1{margin:0;fon
 .panel,.sc{background:var(--paper);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
   border:1px solid rgba(255,255,255,.8);box-shadow:0 8px 28px rgba(15,80,95,.1);border-radius:var(--r)}
 .panel{padding:16px;margin-bottom:16px}
-h2{font-size:1.1rem;margin:22px 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.panel h2{margin:0 0 8px}h2>i{color:var(--teal)}
+h2{font-size:1.1rem;margin:22px 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fp{position:relative;z-index:40}.panel h2{margin:0 0 8px}h2>i{color:var(--teal)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .fg{display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:600px){.fg{grid-template-columns:1.4fr 1fr 1fr}}
 .fg small{display:block;font-weight:600;margin-bottom:4px;color:var(--muted)}
@@ -71,30 +73,32 @@ dialog::backdrop{background:rgba(10,40,48,.5);-webkit-backdrop-filter:blur(3px);
 .kv small{display:block;color:var(--muted);font-size:.74rem}.kv span{font-weight:600;overflow-wrap:anywhere}
 .kv input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px;min-height:40px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-#printArea{display:none}
-@media print{body::before,body::after{display:none}
-@page{size:A4 landscape;margin:12mm}
-body{background:#fff}body>*:not(#printArea){display:none!important}#printArea{display:block}
-#printArea h1{font-size:17pt;margin:0}#printArea h3{font-size:12pt;margin:12px 0 6px}.sub{font-size:10.5pt;margin:2px 0 8px}
-table{width:100%;border-collapse:collapse;font-size:9.5pt;break-inside:avoid}
-th,td{border:1px solid #333;padding:3px 5px;text-align:center}td:first-child{text-align:left;white-space:nowrap}
-thead th{background:#dfe9e9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-tfoot td{font-weight:700;background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.bg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.bx{border:1px solid #333;border-radius:6px;padding:5px 8px}
-.bx small{display:block;font-size:9pt}.bx b{font-size:14pt}
-#printArea img{width:100%;break-inside:avoid;margin-top:8px}.foot{font-size:9pt;margin-top:8px}
-}
+#rpt{position:absolute;left:0;top:0;width:794px;z-index:-1;font-family:'IBM Plex Sans Thai',sans-serif;color:#17323b}
+#rpt .pg{position:relative;width:794px;height:1123px;padding:36px 36px 0;background:#fff;overflow:hidden;box-sizing:border-box;font-size:12px;line-height:1.45}
+#rpt .hd{background:linear-gradient(135deg,#0a5666,#1698ad);color:#fff;border-radius:18px;padding:16px 20px;margin-bottom:6px}
+#rpt .hd h1{margin:0 0 4px;font-size:22px}#rpt .hd p{margin:0;font-size:12px}
+#rpt h3{font-size:14px;margin:14px 0 6px;color:#0a5666}
+#rpt .g4,#rpt .g5{display:grid;gap:8px}#rpt .g4{grid-template-columns:repeat(4,1fr)}#rpt .g5{grid-template-columns:repeat(5,1fr)}
+#rpt .bx{border:1px solid #cfdcdc;border-top:4px solid;border-radius:12px;padding:7px 10px;background:#f7fbfb}
+#rpt .bx small{display:block;font-size:10.5px;color:#587078}#rpt .bx b{font-size:17px}
+#rpt table{width:100%;border-collapse:collapse;font-size:9.5px}
+#rpt th,#rpt td{border:1px solid #9fb3b6;padding:3px 2px;text-align:center}
+#rpt td:first-child{text-align:left;white-space:nowrap;padding-left:5px}
+#rpt thead th{background:#dcecee}#rpt tr.tot td{font-weight:700;background:#eef3f2}
+#rpt img{width:100%;display:block}
+#rpt .foot{font-size:10px;color:#587078;margin-top:8px}
+#rpt .pn{position:absolute;left:36px;right:36px;bottom:16px;font-size:10px;color:#587078;text-align:center;border-top:1px solid #cfdcdc;padding-top:5px}
 </style>
 </head>
 <body>
 <header>
   <span class="logo"><i class="bi bi-droplet-half"></i></span>
   <div><h1>Dashboard สถิติผู้รับบริการ HD</h1><small>หน่วยไตเทียม สถาบันบำราศนราดูร</small></div>
-  <button class="btn w" onclick="pd.showModal()"><i class="bi bi-printer-fill"></i> PDF</button>
+  <button class="btn w" onclick="pd.showModal()"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</button>
 </header>
 
 <main class="wrap">
-  <div class="panel"><div class="fg">
+  <div class="panel fp"><div class="fg">
     <div><small><i class="bi bi-calendar3"></i> เดือน</small><div class="ms" id="ms">
       <button type="button" class="mb" id="mb" aria-haspopup="true" aria-expanded="false"><span id="mt"></span><i class="bi bi-chevron-down"></i></button>
       <div class="pop hidden" id="pop"></div></div></div>
@@ -103,29 +107,27 @@ tfoot td{font-weight:700;background:#eee!important;-webkit-print-color-adjust:ex
   </div></div>
   <div id="st"></div>
 
-  <h2><i class="bi bi-people-fill"></i> สถิติผู้รับบริการ <small style="font-weight:400;color:var(--muted)">(Visit / ราย) กดการ์ดเพื่อดูรายชื่อ</small></h2>
+  <h2><i class="bi bi-people-fill"></i> สถิติผู้รับบริการ <small style="font-weight:400;color:var(--muted)">(Visit / ราย) กดการ์ดเพื่อดูรายชื่อ (ต้องใส่รหัส)</small></h2>
   <div class="cards" id="cS"></div>
   <h2><i class="bi bi-heart-pulse-fill"></i> Complication Intra-HD</h2>
   <div class="cards c5" id="cC"></div>
 
-  <h2><i class="bi bi-bar-chart-line-fill"></i> กราฟสถิติ <button class="btn" id="rot" style="margin-left:auto;padding:6px 16px;min-height:40px" onclick="toggleRot()"><i class="bi bi-arrow-repeat"></i> หมุนอัตโนมัติ</button></h2>
+  <h2><i class="bi bi-bar-chart-line-fill"></i> กราฟสถิติ</h2>
   <div class="panel"><div class="row"><h2><i class="bi bi-bar-chart-fill"></i> สถิติการให้บริการ (Visits)</h2></div><div class="ch" id="chBar"></div></div>
   <div class="panel"><div class="row"><h2><i class="bi bi-activity"></i> Complication Intra-HD</h2></div><div class="ch" id="chLine"></div></div>
 </main>
-
-<div id="printArea"></div>
 
 <dialog id="ld"><div class="dh"><h3 id="lt"></h3><button class="x" onclick="ld.close()" aria-label="ปิด"><i class="bi bi-x-lg"></i></button></div><div class="db" id="lb"></div></dialog>
 <dialog id="dd"><div class="dh"><h3 id="dt"></h3><button class="x" onclick="dd.close()" aria-label="ปิด"><i class="bi bi-x-lg"></i></button></div><div class="db"><div class="kv" id="dk"></div></div><div class="df"><button class="btn" id="eb"><i class="bi bi-pencil-square"></i> แก้ไข (ต้องใส่รหัส)</button></div></dialog>
 <dialog id="fd"><form id="ff"><div class="dh"><h3>แก้ไขข้อมูล</h3><button type="button" class="x" onclick="fd.close()" aria-label="ปิด"><i class="bi bi-x-lg"></i></button></div><div class="db"><div class="kv" id="fk"></div></div><div class="df"><button class="btn">บันทึก</button></div></form></dialog>
 <dialog id="pd"><div class="dh"><h3>รายงาน PDF</h3><button class="x" onclick="pd.close()" aria-label="ปิด"><i class="bi bi-x-lg"></i></button></div>
-  <div class="db"><p style="margin:0 0 6px;color:var(--muted)">รายงานตามตัวกรองที่เลือก แจกแจงรายเดือน (ไม่มีรายชื่อผู้ป่วย) เลือกส่วนที่ต้องการ</p>
+  <div class="db"><p style="margin:0 0 6px;color:var(--muted)">ไฟล์ PDF ขนาด A4 แนวตั้ง ตามตัวกรองที่เลือก แจกแจงรายเดือน (ไม่มีรายชื่อผู้ป่วย) เลือกส่วนที่ต้องการ</p>
   <label class="ck"><input type="checkbox" id="p1" checked> การ์ดสรุป (Visit / ราย)</label>
   <label class="ck"><input type="checkbox" id="p2" checked> ตารางรายเดือน การให้บริการ</label>
   <label class="ck"><input type="checkbox" id="p3" checked> ตารางรายเดือน Complication</label>
   <label class="ck"><input type="checkbox" id="p4" checked> กราฟแท่ง สถิติการให้บริการ (Visits)</label>
   <label class="ck"><input type="checkbox" id="p5" checked> กราฟเส้น Complication Intra-HD</label></div>
-  <div class="df"><button class="btn" onclick="doPrint()"><i class="bi bi-printer-fill"></i> สร้างรายงาน / พิมพ์</button></div></dialog>
+  <div class="df"><button class="btn" onclick="makePdf()"><i class="bi bi-file-earmark-pdf-fill"></i> ดาวน์โหลด PDF</button></div></dialog>
 
 <script>
 const API='https://script.google.com/macros/s/AKfycbx5f6YVYpEVMbkiDJ34dKSa0pToDkv5e6bDiUVqocIep3LXXxx1ivp0-DZMY4bN7mT3kw/exec';
@@ -134,7 +136,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const MS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const MF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const COL=['#0f8b9d','#f2a33a','#b4234a','#6a4fb3','#2e8b57','#8a9aa0','#c2410c','#2563eb'];
-let data=[],rMode='ce',editPin=null,chBar,chLine,rot=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let det=null,data=[],rMode='ce',editPin=null,chBar,chLine;
 const rM=new Set([1,2,3,4,5,6,7,8,9,10,11,12]);
 const GL=(()=>{try{return !!document.createElement('canvas').getContext('webgl')}catch(e){return false}})();
 
@@ -197,7 +199,22 @@ function render(){
 }
 
 /* ===== รายชื่อ / รายละเอียด / แก้ไข ===== */
-function openList(k,i){const t=(k==='s'?SV:CP)[i],L=rows().filter(t[1]);showList(t[0],L)}
+async function askPin(){
+  if(editPin)return true;
+  const r=await Swal.fire({title:'ใส่รหัสเพื่อดูรายชื่อ',input:'password',inputAttributes:{inputmode:'numeric',autocomplete:'off'},showCancelButton:true,confirmButtonText:'ตกลง',cancelButtonText:'ยกเลิก',confirmButtonColor:'#0f5f6e'});
+  if(!r.isConfirmed)return false;editPin=r.value;return true;
+}
+async function unlock(){
+  if(det)return true;
+  if(!await askPin())return false;
+  try{det=(await api('listMasked',{pin:editPin})).data||[];return true}
+  catch(e){editPin=null;Swal.fire({icon:'error',title:e.message==='unauthorized'?'รหัสไม่ถูกต้อง':'เกิดข้อผิดพลาด',text:e.message==='unauthorized'?'':e.message,confirmButtonColor:'#0f5f6e'});return false}
+}
+async function openList(k,i){
+  if(!await unlock())return;
+  const t=(k==='s'?SV:CP)[i],m=new Map(det.map(r=>[num(r.row),r]));
+  showList(t[0],rows().filter(t[1]).map(p=>m.get(num(p.row))).filter(Boolean));
+}
 function showList(title,L){
   L=[...L].sort((a,b)=>(num(b['ปี'])*10000+num(b['เดือน'])*100+num(b['วัน']))-(num(a['ปี'])*10000+num(a['เดือน'])*100+num(a['วัน'])));
   $('lt').textContent=`${title} (${L.length} visit)`;
@@ -206,16 +223,13 @@ function showList(title,L){
   ld.showModal();
 }
 function openDet(row){
-  const p=data.find(r=>num(r.row)===row);if(!p)return;
+  const p=(det||[]).find(r=>num(r.row)===row);if(!p)return;
   $('dt').textContent=`${p['ชื่อ นามสกุล']||'-'} (HN ${p['HN']||'-'})`;
   $('dk').innerHTML=Object.keys(p).filter(k=>!['row','pid','HD sheet'].includes(k)).map(k=>`<div><small>${esc(k)}</small><span>${esc(p[k]||'-')}</span></div>`).join('');
   $('eb').onclick=()=>{dd.close();edit(row)};dd.showModal();
 }
 async function edit(row){
-  if(!editPin){
-    const r=await Swal.fire({title:'ใส่รหัสเพื่อแก้ไข',input:'password',inputAttributes:{inputmode:'numeric',autocomplete:'off'},showCancelButton:true,confirmButtonText:'ตกลง',cancelButtonText:'ยกเลิก',confirmButtonColor:'#0f5f6e'});
-    if(!r.isConfirmed)return;editPin=r.value;
-  }
+  if(!await askPin())return;
   try{
     const rec=(await api('get',{row,pin:editPin})).data;
     $('fk').innerHTML=`<input type="hidden" name="row" value="${esc(rec.row)}">`+Object.keys(rec).filter(k=>!['row','pid'].includes(k))
@@ -225,7 +239,7 @@ async function edit(row){
 }
 $('ff').addEventListener('submit',async e=>{
   e.preventDefault();
-  try{await api('save',{data:Object.fromEntries(new FormData(e.target)),pin:editPin});fd.close();await load();Swal.fire({icon:'success',title:'บันทึกแล้ว',timer:1200,showConfirmButton:false})}
+  try{await api('save',{data:Object.fromEntries(new FormData(e.target)),pin:editPin});fd.close();det=null;await load();Swal.fire({icon:'success',title:'บันทึกแล้ว',timer:1200,showConfirmButton:false})}
   catch(err){fd.close();if(err.message==='unauthorized')editPin=null;Swal.fire({icon:'error',title:'บันทึกไม่สำเร็จ',text:err.message,confirmButtonColor:'#0f5f6e'})}
 });
 
@@ -245,7 +259,7 @@ function o3(kind,S){
   return{backgroundColor:'transparent',legend:{bottom:0,data:A.map(a=>a.n),textStyle:tx},tooltip:{formatter:p=>`${p.seriesName}<br>${p.value[0]}: <b>${p.value[2]}</b>`},
     xAxis3D:{type:'category',data:S.L,axisLabel:{textStyle:tx}},yAxis3D:{type:'category',data:A.map(a=>a.n),axisLabel:{textStyle:tx}},
     zAxis3D:{type:'value',name:'Visit',min:0,axisLabel:{textStyle:tx}},
-    grid3D:{boxWidth:S.L.length*14+60,boxDepth:60+A.length*14,viewControl:{autoRotate:rot,autoRotateSpeed:8,alpha:24,beta:30,distance:230},light:{main:{intensity:1.2,shadow:true},ambient:{intensity:.35}}},
+    grid3D:{boxWidth:S.L.length*14+60,boxDepth:60+A.length*14,viewControl:{autoRotate:false,rotateSensitivity:0,zoomSensitivity:0,panSensitivity:0,alpha:24,beta:30,distance:230},light:{main:{intensity:1.2,shadow:true},ambient:{intensity:.35}}},
     animationDuration:1200,series:ser};
 }
 function o2(kind,S){
@@ -259,37 +273,72 @@ function draw(id,kind,S){
   return c;
 }
 function charts(R){const S=series(R,periods(R));chBar=draw('chBar','bar',S);chLine=draw('chLine','line',S)}
-function toggleRot(){rot=!rot;if(GL)[chBar,chLine].forEach(c=>c&&c.setOption({grid3D:{viewControl:{autoRotate:rot}}}))}
 addEventListener('resize',()=>[chBar,chLine].forEach(c=>c&&c.resize()));
 
-/* ===== พิมพ์ PDF ===== */
-async function doPrint(){
+/* ===== ดาวน์โหลด PDF (A4 แนวตั้ง) ===== */
+const PH=1123;
+function pager(root){
+  let cur;const np=()=>{cur=document.createElement('div');cur.className='pg';root.appendChild(cur)};np();
+  const fits=()=>cur.lastElementChild.getBoundingClientRect().bottom<=cur.getBoundingClientRect().top+PH-58;
+  return{
+    block(html){const d=document.createElement('div');d.innerHTML=html;cur.appendChild(d);if(!fits()&&cur.children.length>1){np();cur.appendChild(d)}},
+    table(title,head,rowsH){
+      let i=0;
+      do{
+        const d=document.createElement('div');d.innerHTML=`<h3>${title}</h3><table><thead>${head}</thead><tbody></tbody></table>`;
+        cur.appendChild(d);const tb=d.querySelector('tbody');
+        tb.insertAdjacentHTML('beforeend',rowsH[i++]);
+        if(!fits()&&cur.children.length>1){np();cur.appendChild(d)}
+        while(i<rowsH.length){tb.insertAdjacentHTML('beforeend',rowsH[i]);if(!fits()){tb.lastElementChild.remove();break}i++}
+        if(i<rowsH.length)np();
+      }while(i<rowsH.length);
+    },
+    pages:()=>[...root.children]
+  };
+}
+async function makePdf(){
   if(!rM.size){Swal.fire({icon:'info',title:'ยังไม่ได้เลือกเดือน'});return}
-  const R=rows(),P=periods(R),S=series(R,P),ck=id=>$(id).checked;pd.close();
-  const bx=(l,v)=>`<div class="bx"><small>${l}</small><b>${v[0]} / ${v[1]}</b></div>`;
-  const tb=cs=>`<table><thead><tr><th rowspan="2">เดือน</th>${cs.map(c=>`<th colspan="2">${c[0]}</th>`).join('')}</tr><tr>${cs.map(()=>'<th>visit</th><th>ราย</th>').join('')}</tr></thead><tbody>`+
-    P.map((q,i)=>`<tr><td>${q.l}</td>${cs.map(c=>calc(S.by[i],c[1]).map(x=>`<td>${x}</td>`).join('')).join('')}</tr>`).join('')+
-    `</tbody><tfoot><tr><td>รวม</td>${cs.map(c=>calc(R,c[1]).map(x=>`<td>${x}</td>`).join('')).join('')}</tr></tfoot></table>`;
-  const img=k=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:-9999px;top:0;width:1100px;height:420px';document.body.appendChild(d);
-    const c=echarts.init(d,null,{renderer:'canvas'});c.setOption(o2(k,S));const u=c.getDataURL({pixelRatio:2,backgroundColor:'#fff'});c.dispose();d.remove();return `<img src="${u}" alt="">`};
-  let h=`<h1>รายงานสถิติผู้รับบริการฟอกเลือด</h1><p class="sub">หน่วยไตเทียม สถาบันบำราศนราดูร | ${per()} | เดือน: ${mtxt()}<br>พิมพ์เมื่อ ${new Date().toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})}</p>`;
-  if(ck('p1'))h+=`<h3>สถิติผู้รับบริการ (Visit / ราย)</h3><div class="bg">${SV.map(c=>bx(c[0],calc(R,c[1]))).join('')}</div><h3>Complication Intra-HD</h3><div class="bg">${CP.map(c=>bx(c[0],calc(R,c[1]))).join('')}</div>`;
-  if(ck('p2'))h+=`<h3>แจกแจงรายเดือน: การให้บริการ</h3>${tb(SV)}`;
-  if(ck('p3'))h+=`<h3>แจกแจงรายเดือน: Complication Intra-HD</h3>${tb(CP)}`;
-  if(ck('p4'))h+=`<h3>สถิติการให้บริการ (Visits)</h3>${img('bar')}`;
-  if(ck('p5'))h+=`<h3>Complication Intra-HD</h3>${img('line')}`;
-  h+=`<p class="foot">visit = จำนวนครั้งที่ฟอกเลือด, ราย = จำนวนผู้ป่วยไม่ซ้ำ (นับ HN) แถวรวมนับ HN ไม่ซ้ำตลอดช่วงที่เลือก จึงอาจไม่เท่าผลรวมรายเดือน</p>`;
-  $('printArea').innerHTML=h;
-  await Promise.all([...$('printArea').querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
-  const old=document.title;document.title=('รายงานสถิติ HD '+per()).replace(/\s+/g,'_');
-  addEventListener('afterprint',()=>{document.title=old},{once:true});print();
+  pd.close();
+  const R=rows(),P=periods(R),S=series(R,P),ck=id=>$(id).checked,y0=scrollY;
+  Swal.fire({title:'กำลังสร้าง PDF...',text:'กรุณารอสักครู่',allowOutsideClick:false,backdrop:'#eaf3f4',didOpen:()=>Swal.showLoading()});
+  const root=document.createElement('div');root.id='rpt';document.body.appendChild(root);
+  try{
+    await document.fonts.ready;scrollTo(0,0);
+    const pg=pager(root);
+    const bx=(l,v,c)=>`<div class="bx" style="border-top-color:${c}"><small>${l}</small><b>${v[0]} / ${v[1]}</b></div>`;
+    const head=cs=>`<tr><th rowspan="2">เดือน</th>${cs.map(c=>`<th colspan="2">${c[0]}</th>`).join('')}</tr><tr>${cs.map(()=>'<th>visit</th><th>ราย</th>').join('')}</tr>`;
+    const rowsOf=cs=>[...P.map((q,i)=>`<tr><td>${q.l}</td>${cs.map(c=>calc(S.by[i],c[1]).map(x=>`<td>${x}</td>`).join('')).join('')}</tr>`),
+      `<tr class="tot"><td>รวม</td>${cs.map(c=>calc(R,c[1]).map(x=>`<td>${x}</td>`).join('')).join('')}</tr>`];
+    const img=k=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:-9999px;top:0;width:1000px;height:400px';document.body.appendChild(d);
+      const c=echarts.init(d,null,{renderer:'canvas'});c.setOption(o2(k,S));const u=c.getDataURL({pixelRatio:2,backgroundColor:'#fff'});c.dispose();d.remove();return `<img src="${u}" alt="">`};
+    pg.block(`<div class="hd"><h1>รายงานสถิติผู้รับบริการฟอกเลือด</h1><p>หน่วยไตเทียม สถาบันบำราศนราดูร</p><p>${per()} | เดือน: ${mtxt()}</p><p>จัดทำเมื่อ ${new Date().toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})}</p></div>`);
+    if(ck('p1')){
+      pg.block(`<h3>สถิติผู้รับบริการ (Visit / ราย)</h3><div class="g4">${SV.map((c,i)=>bx(c[0],calc(R,c[1]),COL[i%8])).join('')}</div>`);
+      pg.block(`<h3>Complication Intra-HD</h3><div class="g5">${CP.map((c,i)=>bx(c[0],calc(R,c[1]),COL[i%8])).join('')}</div>`);
+    }
+    if(ck('p2'))pg.table('แจกแจงรายเดือน: การให้บริการ',head(SV),rowsOf(SV));
+    if(ck('p3'))pg.table('แจกแจงรายเดือน: Complication Intra-HD',head(CP),rowsOf(CP));
+    if(ck('p4'))pg.block(`<h3>สถิติการให้บริการ (Visits)</h3>${img('bar')}`);
+    if(ck('p5'))pg.block(`<h3>Complication Intra-HD</h3>${img('line')}`);
+    pg.block('<p class="foot">visit = จำนวนครั้งที่ฟอกเลือด, ราย = จำนวนผู้ป่วยไม่ซ้ำ (นับ HN) ผู้ป่วย 1 ราย อาจถูกนับในหลายกลุ่มได้ แถวรวมนับ HN ไม่ซ้ำตลอดช่วงที่เลือก จึงอาจไม่เท่าผลรวมรายเดือน</p>');
+    const pages=pg.pages();
+    pages.forEach((p,i)=>p.insertAdjacentHTML('beforeend',`<div class="pn">หน่วยไตเทียม สถาบันบำราศนราดูร &nbsp;|&nbsp; หน้า ${i+1} / ${pages.length}</div>`));
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+    for(let i=0;i<pages.length;i++){
+      const cv=await html2canvas(pages[i],{scale:2,backgroundColor:'#fff',useCORS:true,logging:false,windowWidth:794,windowHeight:1123,scrollX:0,scrollY:0});
+      if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);
+    }
+    pdf.save(('รายงานสถิติ_HD_'+per()).replace(/[\s\/\\()]+/g,'_')+'.pdf');
+    Swal.fire({icon:'success',title:'ดาวน์โหลดแล้ว',timer:1500,showConfirmButton:false});
+  }catch(e){Swal.fire({icon:'error',title:'สร้าง PDF ไม่สำเร็จ',text:String(e.message||e),confirmButtonColor:'#0f5f6e'})}
+  finally{root.remove();scrollTo(0,y0)}
 }
 
 /* ===== เริ่มทำงาน ===== */
 async function load(){
   $('st').textContent='กำลังโหลดข้อมูล...';
-  try{data=(await api('listMasked')).data||[];yopts(+$('yr').value||0);$('st').textContent='';render()}
-  catch(e){$('st').innerHTML=`โหลดข้อมูลไม่สำเร็จ (${esc(e.message)}) ตรวจว่าอัปเดต Code-api.gs และ Deploy เวอร์ชันใหม่แล้ว <button class="btn" onclick="load()">ลองใหม่</button>`}
+  try{data=(await api('listStats')).data||[];yopts(+$('yr').value||0);$('st').textContent='';render()}
+  catch(e){$('st').innerHTML=`โหลดข้อมูลไม่สำเร็จ (${esc(e.message)}) ตรวจว่าวาง Code.gs ล่าสุดและ Deploy เวอร์ชันใหม่แล้ว <button class="btn" onclick="load()">ลองใหม่</button>`}
 }
 mpop();yopts(0);
 $('mb').onclick=()=>{const o=$('pop').classList.toggle('hidden')===false;$('mb').setAttribute('aria-expanded',o)};
