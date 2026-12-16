@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
@@ -56,7 +55,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal);margin:0}
 .sc small{color:var(--muted);font-weight:600}
 .sc b{font-size:clamp(1.4rem,5vw,1.9rem);line-height:1.2}.sc b em{font-style:normal;font-weight:400;color:var(--muted);margin:0 .22em}
 .sc span{font-size:.78rem;color:var(--muted)}
-.ch{height:340px;touch-action:pan-y}@media(min-width:800px){.ch{height:440px}}
+.ch{height:300px;touch-action:pan-y}@media(min-width:800px){.ch{height:380px}}
 #st{text-align:center;color:var(--muted);padding:8px}
 dialog{border:0;border-radius:26px;padding:0;width:min(720px,calc(100% - 24px));max-height:92vh;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--ink);box-shadow:0 24px 60px rgba(10,40,48,.35)}
 dialog::backdrop{background:rgba(10,40,48,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
@@ -138,7 +137,6 @@ const MF=['มกราคม','กุมภาพันธ์','มีนาค
 const COL=['#0f8b9d','#f2a33a','#b4234a','#6a4fb3','#2e8b57','#8a9aa0','#c2410c','#2563eb'];
 let det=null,data=[],rMode='ce',editPin=null,chBar,chLine;
 const rM=new Set([1,2,3,4,5,6,7,8,9,10,11,12]);
-const GL=(()=>{try{return !!document.createElement('canvas').getContext('webgl')}catch(e){return false}})();
 
 async function api(action,extra={}){
   const r=await fetch(API,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...extra})});
@@ -251,26 +249,17 @@ function series(R,P){
   const o=by.map((r,i)=>r.length-G.reduce((s,g)=>s+g.v[i],0));if(o.some(x=>x>0))G.push({n:'ไม่ระบุ',c:COL[5],v:o});
   return{L:P.map(q=>q.l),G,by,C:CP.map((c,i)=>({n:c[0],c:COL[i],v:by.map(r=>r.filter(c[1]).length)}))};
 }
-function o3(kind,S){
-  const bar=kind==='bar',A=bar?S.G:S.C,ser=[];
-  A.forEach(a=>{const d=S.L.map((l,i)=>[l,a.n,a.v[i]]);
-    if(bar)ser.push({type:'bar3D',name:a.n,data:d,shading:'lambert',bevelSize:.3,bevelSmoothness:3,itemStyle:{color:a.c},label:{show:false},emphasis:{label:{show:true,formatter:p=>p.value[2],textStyle:{fontSize:14}}}});
-    else{ser.push({type:'line3D',name:a.n,data:d,lineStyle:{width:5,color:a.c}});ser.push({type:'scatter3D',name:a.n,data:d,symbolSize:9,itemStyle:{color:a.c}})}});
-  return{backgroundColor:'transparent',legend:{bottom:0,data:A.map(a=>a.n),textStyle:tx},tooltip:{formatter:p=>`${p.seriesName}<br>${p.value[0]}: <b>${p.value[2]}</b>`},
-    xAxis3D:{type:'category',data:S.L,axisLabel:{textStyle:tx}},yAxis3D:{type:'category',data:A.map(a=>a.n),axisLabel:{textStyle:tx}},
-    zAxis3D:{type:'value',name:'Visit',min:0,axisLabel:{textStyle:tx}},
-    grid3D:{boxWidth:S.L.length*14+60,boxDepth:60+A.length*14,viewControl:{autoRotate:false,rotateSensitivity:0,zoomSensitivity:0,panSensitivity:0,alpha:24,beta:30,distance:230},light:{main:{intensity:1.2,shadow:true},ambient:{intensity:.35}}},
-    animationDuration:1200,series:ser};
-}
 function o2(kind,S){
   const bar=kind==='bar',A=bar?S.G:S.C;
-  return{animation:false,textStyle:tx,legend:{top:0},grid:{left:44,right:16,top:40,bottom:40},tooltip:{trigger:'axis'},xAxis:{type:'category',data:S.L},yAxis:{type:'value',minInterval:1},
-    series:A.map(a=>bar?{type:'bar',stack:'t',name:a.n,data:a.v,itemStyle:{color:a.c}}:{type:'line',smooth:true,name:a.n,data:a.v,itemStyle:{color:a.c},symbolSize:8})};
+  return{animation:false,textStyle:tx,legend:{top:0,textStyle:tx},grid:{left:10,right:16,top:46,bottom:10,containLabel:true},tooltip:{trigger:'axis'},
+    xAxis:{type:'category',data:S.L,axisLine:{lineStyle:{color:'#9fb3b6'}}},
+    yAxis:{type:'value',minInterval:1,splitLine:{lineStyle:{color:'rgba(15,115,133,.12)'}}},
+    series:A.map(a=>bar?{type:'bar',stack:'t',name:a.n,data:a.v,barMaxWidth:38,itemStyle:{color:a.c}}
+      :{type:'line',smooth:true,name:a.n,data:a.v,symbolSize:8,lineStyle:{width:3,color:a.c},itemStyle:{color:a.c},areaStyle:{color:a.c,opacity:.07}})};
 }
 function draw(id,kind,S){
   const el=$(id);let c=echarts.getInstanceByDom(el);if(c)c.dispose();c=echarts.init(el);
-  try{if(!GL)throw 0;c.setOption(o3(kind,S))}catch(e){c.dispose();c=echarts.init(el);c.setOption({...o2(kind,S),animation:true})}
-  return c;
+  c.setOption({...o2(kind,S),animation:true,animationDuration:900});return c;
 }
 function charts(R){const S=series(R,periods(R));chBar=draw('chBar','bar',S);chLine=draw('chLine','line',S)}
 addEventListener('resize',()=>[chBar,chLine].forEach(c=>c&&c.resize()));
