@@ -142,22 +142,51 @@ nav.tabs button.on{color:var(--teal);box-shadow:inset 0 3px 0 var(--teal)}
 
 /* report filter */
 .rf{margin-bottom:12px}
-.seg{display:flex;background:var(--mist);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
-.seg button{flex:1;border:0;background:none;border-radius:9px;padding:10px 4px;font-weight:600;color:var(--muted);min-height:44px}
-.seg button.on{background:var(--teal);color:#fff}
-.ryear{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.ryear label{font-weight:600;white-space:nowrap}
-.ryear input{flex:1;min-width:0;max-width:160px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;min-height:44px;font-weight:600}
-.rm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.lnk{border:0;background:none;color:var(--teal);font-weight:600;padding:6px 8px;min-height:36px}
-.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-@media(min-width:640px){.chips{grid-template-columns:repeat(6,1fr)}}
-.chip-m{position:relative;display:block}
-.chip-m input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.chip-m span{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:600;font-size:.92rem}
-.chip-m input:checked + span{background:var(--teal);border-color:var(--teal);color:#fff}
-.chip-m input:checked + span::before{content:"\2713"}
-.chip-m input:focus-visible + span{outline:3px solid #f2b705;outline-offset:2px}
+.rfgrid{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:720px){.rfgrid{grid-template-columns:1.4fr 1fr 1fr}}
+.rf .cap{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px}
+.rf select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:46px;font-weight:600}
+.ms{position:relative}
+.ms-btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:46px;font-weight:600;text-align:left}
+.ms-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-btn[aria-expanded="true"]{border-color:var(--teal)}
+.ms-pop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--paper);border:1.5px solid var(--teal);border-radius:12px;box-shadow:0 12px 28px rgba(16,48,58,.2);max-height:340px;overflow:auto;padding:6px}
+.ms-pop label{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;min-height:44px;cursor:pointer}
+.ms-pop label:hover{background:var(--mist)}
+.ms-pop input{width:20px;height:20px;accent-color:var(--teal);margin:0}
+.ms-pop .all{border-bottom:1px solid var(--line);font-weight:700;border-radius:8px 8px 0 0;margin-bottom:4px}
+
+/* stat cards */
+.cards{display:grid;gap:10px;grid-template-columns:repeat(2,1fr);margin-bottom:8px}
+@media(min-width:800px){.cards{grid-template-columns:repeat(4,1fr)}}
+.sc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sc.wide{grid-column:span 2}
+.sc h3{margin:0 0 6px;font-size:.95rem;color:var(--muted);font-weight:600}
+.sc .nums{display:flex;gap:22px}
+.sc .nums div{display:flex;flex-direction:column}
+.sc b{font-size:1.9rem;line-height:1.1}
+.sc .nums span{font-size:.78rem;color:var(--muted)}
+.sc.b24 b{color:var(--rose)}
+.note{font-size:.82rem;color:var(--muted);margin:0 0 12px}
+
+/* print report */
+#printArea{display:none}
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  html,body{background:#fff!important}
+  body{padding:0!important;font-size:11pt}
+  body > *:not(#printArea){display:none!important}
+  #printArea{display:block}
+  .pr h1{font-size:17pt;margin:0}
+  .pr .sub{margin:2px 0 10px;font-size:11pt}
+  .pr table{width:100%;border-collapse:collapse;font-size:10pt}
+  .pr th,.pr td{border:1px solid #333;padding:4px 5px;text-align:center}
+  .pr th:first-child,.pr td:first-child{text-align:left;white-space:nowrap}
+  .pr thead th{background:#dfe9e9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pr tfoot td{font-weight:700;background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pr tr{break-inside:avoid}
+  .pr .foot{margin-top:10px;font-size:9pt;line-height:1.5}
+}
 
 /* dialogs */
 dialog{border:0;border-radius:20px;padding:0;width:min(720px,100%);max-height:92vh;background:var(--paper);color:var(--ink)}
@@ -245,22 +274,26 @@ dialog::backdrop{background:rgba(10,40,48,.55)}
 
     <section id="v-report" class="hidden">
       <div class="panel rf">
-        <div class="seg" id="rMode" role="group" aria-label="รูปแบบปี">
-          <button type="button" data-m="ce" class="on">ปี ค.ศ.</button>
-          <button type="button" data-m="be">ปี พ.ศ.</button>
-          <button type="button" data-m="fy">ปีงบประมาณ</button>
+        <div class="rfgrid">
+          <div>
+            <span class="cap" id="msLbl">เดือน</span>
+            <div class="ms" id="ms">
+              <button type="button" class="ms-btn" id="msBtn" aria-haspopup="true" aria-expanded="false" aria-labelledby="msLbl msTxt"><span id="msTxt"></span><i class="fas fa-chevron-down"></i></button>
+              <div class="ms-pop hidden" id="msPop" role="group" aria-label="เลือกเดือน"></div>
+            </div>
+          </div>
+          <div><label class="cap" for="rSys">รูปแบบปี</label>
+            <select id="rSys"><option value="ce">ปี ค.ศ.</option><option value="be">ปี พ.ศ.</option><option value="fy">ปีงบประมาณ</option></select></div>
+          <div><label class="cap" for="rYear">ปี</label><select id="rYear"></select></div>
         </div>
-        <div class="ryear"><label for="rYear" id="rYearLbl">ปี ค.ศ.</label><input id="rYear" type="number" inputmode="numeric"></div>
-        <div class="rm-head"><b>เลือกเดือน</b><span><button type="button" class="lnk" id="rAll">เลือกทั้งหมด</button><button type="button" class="lnk" id="rNone">ล้าง</button></span></div>
-        <div class="chips" id="rMonths"></div>
       </div>
-      <h2 id="rTitle" style="margin:0 0 12px"></h2>
-      <div class="stats">
-        <div class="stat"><p>เคสทั้งหมด</p><h3 id="rTotal">0</h3></div>
-        <div class="stat"><p>Chronic</p><h3 id="rChronic">0</h3></div>
-        <div class="stat"><p>Acute / AKI</p><h3 id="rAcute">0</h3></div>
-        <div class="stat b"><p>B24</p><h3 id="rB24">0</h3></div>
-      </div>
+
+      <div class="row"><h2 id="rTitle" style="margin:0"></h2>
+        <button type="button" class="btn" onclick="printReport()"><i class="fas fa-print"></i> พิมพ์ / บันทึก PDF</button></div>
+
+      <div class="cards" id="rCards"></div>
+      <p class="note">visit = จำนวนครั้งที่ฟอกเลือด &nbsp;|&nbsp; ราย = จำนวนผู้ป่วยไม่ซ้ำ (นับ HN)</p>
+
       <div class="brk">
         <div class="panel"><h2>สิทธิ์การรักษา</h2><div id="rIns"></div></div>
         <div class="panel"><h2>Vascular access</h2><div id="rVa"></div></div>
@@ -280,6 +313,8 @@ dialog::backdrop{background:rgba(10,40,48,.55)}
     </section>
   </div>
 </div>
+
+<div id="printArea"></div>
 
 <dialog id="viewDlg">
   <div class="dh"><h3 id="vName"></h3><button class="ibtn" style="background:var(--mist);color:var(--ink)" onclick="viewDlg.close()" aria-label="ปิด"><i class="fas fa-times"></i></button></div>
@@ -374,6 +409,7 @@ function setTab(t) {
 async function reload() {
   const res = await api('list');
   data = res.data || [];
+  drawYearOptions(num($('rYear').value));
   render();
 }
 
@@ -484,66 +520,143 @@ function breakdown(arr, key) {
 const MS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 let rMode = 'ce';
 const rMonths = new Set([1,2,3,4,5,6,7,8,9,10,11,12]);
-const MODE_LABEL = { ce:'ปี ค.ศ.', be:'ปี พ.ศ.', fy:'ปีงบประมาณ (พ.ศ.)' };
 const monthOrder = () => rMode === 'fy' ? [10,11,12,1,2,3,4,5,6,7,8,9] : [1,2,3,4,5,6,7,8,9,10,11,12];
 
+/* กลุ่มสถิติ */
+const hdAt = p => String(p['Set HD at'] ?? '').trim();
+const isICU = p => hdAt(p).toUpperCase() === 'ICU';
+// Google Sheets อาจแปลง "4/2" เป็นวันที่ จึงรับรูปแบบที่พบบ่อยด้วย
+const isH42 = p => { const v = hdAt(p); return /^0?4\s*[\/\-.]\s*0?2$/.test(v) || /^4[\s\-]*(feb|ก\.?พ)/i.test(v); };
+const CATS = [
+  { k:'all', l:'ผู้ป่วยทั้งหมด', t: () => true },
+  { k:'aki', l:'AKI',  t: isAcute },
+  { k:'ckd', l:'CKD',  t: p => p['ประเภท'] === 'Chronic' },
+  { k:'b24', l:'B24',  t: isB24 },
+  { k:'eid', l:'EID',  t: p => p['EID'] === 'Yes' },
+  { k:'icu', l:'ICU',  t: isICU },
+  { k:'h42', l:'4/2',  t: isH42 }
+];
+
+function calc(rows) {
+  return CATS.map(c => {
+    const m = rows.filter(c.t);
+    const hn = new Set(m.map(p => String(p['HN'] ?? '').trim()).filter(Boolean));
+    return { v: m.length, u: hn.size };
+  });
+}
+
+/* ปี */
 function defaultReportYear(mode) {
   const n = new Date(), y = n.getFullYear(), m = n.getMonth() + 1;
   if (mode === 'ce') return y;
   return (mode === 'fy' && m >= 10 ? y + 1 : y) + 543;
 }
 
+function drawYearOptions(keep) {
+  const set = new Set([defaultReportYear(rMode)]);
+  data.forEach(p => {
+    const y = num(p['ปี']), m = num(p['เดือน']);
+    if (isNaN(y)) return;
+    set.add(rMode === 'ce' ? y : rMode === 'be' ? y + 543 : (m >= 10 ? y + 1 : y) + 543);
+  });
+  if (keep && !isNaN(keep)) set.add(keep);
+  const list = [...set].sort((a, b) => b - a);
+  const sel = $('rYear');
+  sel.innerHTML = list.map(v => `<option value="${v}">${v}</option>`).join('');
+  sel.value = (keep && !isNaN(keep)) ? keep : defaultReportYear(rMode);
+}
+
+/* เดือน (dropdown ติ๊กหลายเดือน) */
+function msText() {
+  const ms = monthOrder().filter(m => rMonths.has(m));
+  if (!ms.length) return 'ยังไม่ได้เลือกเดือน';
+  if (ms.length === 12) return 'ทุกเดือน';
+  if (ms.length <= 3) return ms.map(m => MS[m-1]).join(', ');
+  return `เลือก ${ms.length} เดือน`;
+}
+
+function drawMonthPop() {
+  $('msPop').innerHTML =
+    `<label class="all"><input type="checkbox" id="msAll"><span>เลือกทั้งหมด</span></label>` +
+    monthOrder().map(m => `<label><input type="checkbox" value="${m}"><span>${MONTHS[m-1]}</span></label>`).join('');
+  syncMs();
+}
+
+function syncMs() {
+  $('msPop').querySelectorAll('input[value]').forEach(c => c.checked = rMonths.has(num(c.value)));
+  const all = $('msAll');
+  all.checked = rMonths.size === 12;
+  all.indeterminate = rMonths.size > 0 && rMonths.size < 12;
+  $('msTxt').textContent = msText();
+}
+
+function closeMs(focus) {
+  $('msPop').classList.add('hidden');
+  $('msBtn').setAttribute('aria-expanded', 'false');
+  if (focus) $('msBtn').focus();
+}
+
 function initReportFilter() {
-  $('rYear').value = defaultReportYear('ce');
-  drawMonthChips();
-  $('rYear').addEventListener('input', renderReport);
-  $('rAll').addEventListener('click', () => { for (let i = 1; i <= 12; i++) rMonths.add(i); drawMonthChips(); renderReport(); });
-  $('rNone').addEventListener('click', () => { rMonths.clear(); drawMonthChips(); renderReport(); });
-  $('rMonths').addEventListener('change', e => {
-    const v = num(e.target.value);
-    e.target.checked ? rMonths.add(v) : rMonths.delete(v);
+  drawYearOptions(null);
+  drawMonthPop();
+  $('msBtn').addEventListener('click', () => {
+    const open = $('msPop').classList.toggle('hidden') === false;
+    $('msBtn').setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', e => { if (!$('ms').contains(e.target)) closeMs(); });
+  $('ms').addEventListener('keydown', e => { if (e.key === 'Escape') closeMs(true); });
+  $('msPop').addEventListener('change', e => {
+    if (e.target.id === 'msAll') {
+      rMonths.clear();
+      if (e.target.checked) for (let i = 1; i <= 12; i++) rMonths.add(i);
+    } else {
+      const v = num(e.target.value);
+      e.target.checked ? rMonths.add(v) : rMonths.delete(v);
+    }
+    syncMs();
     renderReport();
   });
-  $('rMode').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || b.dataset.m === rMode) return;
+  $('rYear').addEventListener('change', renderReport);
+  $('rSys').addEventListener('change', e => {
     const cur = num($('rYear').value);
     const ce = isNaN(cur) ? null : (rMode === 'ce' ? cur : cur - 543);
-    rMode = b.dataset.m;
-    $('rYear').value = ce === null ? defaultReportYear(rMode) : (rMode === 'ce' ? ce : ce + 543);
-    $('rYearLbl').textContent = MODE_LABEL[rMode];
-    document.querySelectorAll('#rMode button').forEach(x => x.classList.toggle('on', x === b));
-    drawMonthChips();
+    rMode = e.target.value;
+    drawYearOptions(ce === null ? null : (rMode === 'ce' ? ce : ce + 543));
+    drawMonthPop();
     renderReport();
   });
 }
 
-function drawMonthChips() {
-  $('rMonths').innerHTML = monthOrder().map(m =>
-    `<label class="chip-m"><input type="checkbox" value="${m}" ${rMonths.has(m) ? 'checked' : ''}><span>${MS[m-1]}</span></label>`).join('');
+/* ข้อมูลตามตัวกรอง */
+function periodText() {
+  const Y = num($('rYear').value);
+  if (rMode === 'ce') return `ปี ค.ศ. ${Y}`;
+  if (rMode === 'be') return `ปี พ.ศ. ${Y}`;
+  return `ปีงบประมาณ ${Y} (ต.ค. ${Y - 1} - ก.ย. ${Y})`;
 }
 
-function reportTitle(Y) {
-  const yr = isNaN(Y) ? '' : Y;
-  let t = rMode === 'ce' ? `ปี ค.ศ. ${yr}` : rMode === 'be' ? `ปี พ.ศ. ${yr}` :
-    `ปีงบประมาณ ${yr}${isNaN(Y) ? '' : ` (ต.ค. ${Y - 1} - ก.ย. ${Y})`}`;
+function monthsLabel() {
   const ms = monthOrder().filter(m => rMonths.has(m));
-  const mt = ms.length === 12 ? 'ทุกเดือน' : ms.length === 0 ? 'ยังไม่ได้เลือกเดือน' : ms.map(m => MS[m-1]).join(' ');
-  return `สรุปสถิติ ${t}<br><small style="font-weight:500;color:var(--muted)">${mt}</small>`;
+  return ms.length === 12 ? 'ทุกเดือน' : ms.length === 0 ? 'ยังไม่ได้เลือกเดือน' : ms.map(m => MS[m-1]).join(' ');
 }
 
-function renderReport() {
+function reportRows() {
   const Y = num($('rYear').value);
   const base = Y - (rMode === 'ce' ? 0 : 543);
-  const f = data.filter(p => {
+  return data.filter(p => {
     const y = num(p['ปี']), m = num(p['เดือน']);
     const yr = rMode === 'fy' ? (m >= 10 ? y + 1 : y) : y;
     return yr === base && rMonths.has(m);
   });
-  $('rTitle').innerHTML = reportTitle(Y);
-  $('rTotal').textContent = f.length;
-  $('rChronic').textContent = f.filter(p => p['ประเภท'] === 'Chronic').length;
-  $('rAcute').textContent = f.filter(isAcute).length;
-  $('rB24').textContent = f.filter(isB24).length;
+}
+
+function renderReport() {
+  const f = reportRows();
+  $('rTitle').innerHTML = `สรุปสถิติ ${periodText()}<br><small style="font-weight:500;color:var(--muted)">${monthsLabel()}</small>`;
+  const st = calc(f);
+  $('rCards').innerHTML = CATS.map((c, i) => `
+    <div class="sc ${i === 0 ? 'wide' : ''} ${c.k === 'b24' ? 'b24' : ''}"><h3>${c.l}</h3>
+      <div class="nums"><div><b>${st[i].v}</b><span>visit</span></div><div><b>${st[i].u}</b><span>ราย</span></div></div></div>`).join('');
   $('rIns').innerHTML = breakdown(f, 'สิทธิ์การรักษา');
   $('rVa').innerHTML = breakdown(f, 'Vascular access');
   $('rDept').innerHTML = breakdown(f, 'แผนก Admited');
@@ -552,6 +665,44 @@ function renderReport() {
   const c = [0, 0, 0, 0, 0, 0, 0];
   f.forEach(p => c[new Date(num(p['ปี']), num(p['เดือน']) - 1, num(p['วัน'])).getDay()]++);
   ['Mon','Tue','Wed','Thu','Fri'].forEach((k, i) => $('r' + k).textContent = c[i + 1]);
+}
+
+/* พิมพ์ / PDF */
+function buildPrint(rows) {
+  const Y = num($('rYear').value);
+  const ms = monthOrder().filter(m => rMonths.has(m));
+  const yOf = m => rMode === 'fy' ? (m >= 10 ? Y - 1 : Y) : Y;
+  const cells = st => st.map(s => `<td>${s.v}</td><td>${s.u}</td>`).join('');
+  const body = ms.map(m =>
+    `<tr><td>${MONTHS[m-1]} ${yOf(m)}</td>${cells(calc(rows.filter(p => num(p['เดือน']) === m)))}</tr>`).join('');
+  const total = calc(rows);
+  const mTxt = ms.length === 12 ? 'ทุกเดือน' : ms.map(m => MONTHS[m-1]).join(', ');
+  const today = new Date().toLocaleDateString('th-TH', { day:'numeric', month:'long', year:'numeric' });
+  return `<h1>รายงานสถิติผู้ป่วยฟอกเลือด</h1>
+    <p class="sub">หน่วยไตเทียม สถาบันบำราศนราดูร | ${periodText()} | เดือน: ${mTxt}<br>พิมพ์เมื่อ ${today}</p>
+    <table>
+      <thead>
+        <tr><th rowspan="2">เดือน</th>${CATS.map(c => `<th colspan="2">${c.l}</th>`).join('')}</tr>
+        <tr>${CATS.map(() => '<th>visit</th><th>ราย</th>').join('')}</tr>
+      </thead>
+      <tbody>${body}</tbody>
+      <tfoot><tr><td>รวม</td>${cells(total)}</tr></tfoot>
+    </table>
+    <p class="foot">หมายเหตุ: visit = จำนวนครั้งที่ฟอกเลือด, ราย = จำนวนผู้ป่วยไม่ซ้ำ (นับ HN) ผู้ป่วย 1 ราย อาจถูกนับในหลายกลุ่มได้<br>
+    แถวรวมนับ HN ไม่ซ้ำตลอดช่วงที่เลือก จึงอาจไม่เท่ากับผลรวมของแต่ละเดือน | AKI รวมประเภท Acute, CKD = Chronic, ICU และ 4/2 นับจากช่อง Set HD at</p>`;
+}
+
+function printReport() {
+  if (!rMonths.size) {
+    Swal.fire({ icon:'info', title:'ยังไม่ได้เลือกเดือน', text:'กรุณาเลือกเดือนที่ต้องการพิมพ์', confirmButtonColor:'#0f5f6e' });
+    return;
+  }
+  $('printArea').innerHTML = buildPrint(reportRows());
+  const old = document.title;
+  document.title = ('รายงานสถิติฟอกเลือด ' + periodText()).replace(/\s+/g, '_');
+  const restore = () => { document.title = old; window.removeEventListener('afterprint', restore); };
+  window.addEventListener('afterprint', restore);
+  window.print();
 }
 
 /* ===== รายละเอียด ===== */
